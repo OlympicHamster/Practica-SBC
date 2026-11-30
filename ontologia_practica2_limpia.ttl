@@ -1,0 +1,679 @@
+@prefix : <urn:webprotege:ontology:24591e16-54c0-4997-90e7-4f3ccb532b70#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix webprotege: <http://webprotege.stanford.edu/> .
+@base <urn:webprotege:ontology:24591e16-54c0-4997-90e7-4f3ccb532b70#> .
+
+<urn:webprotege:ontology:24591e16-54c0-4997-90e7-4f3ccb532b70> rdf:type owl:Ontology .
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  http://webprotege.stanford.edu/contraindicado_para
+webprotege:contraindicado_para rdf:type owl:ObjectProperty ;
+                               rdfs:subPropertyOf owl:topObjectProperty ;
+                               rdfs:domain webprotege:Ejercicio ;
+                               rdfs:range webprotege:Condicion ;
+                               rdfs:label "contraindicado_para" .
+
+
+###  http://webprotege.stanford.edu/padece_de
+webprotege:padece_de rdf:type owl:ObjectProperty ;
+                     rdfs:subPropertyOf owl:topObjectProperty ;
+                     rdfs:domain webprotege:Usuario ;
+                     rdfs:range webprotege:Condicion ;
+                     rdfs:label "padece_de" .
+
+
+###  http://webprotege.stanford.edu/recomendado_para
+webprotege:recomendado_para rdf:type owl:ObjectProperty ;
+                            rdfs:subPropertyOf owl:topObjectProperty ;
+                            rdfs:domain webprotege:Ejercicio ;
+                            rdfs:range webprotege:Condicion ;
+                            rdfs:label "recomendado_para" .
+
+
+###  http://webprotege.stanford.edu/se_compone_de
+webprotege:se_compone_de rdf:type owl:ObjectProperty ;
+                         rdfs:subPropertyOf owl:topObjectProperty ;
+                         rdfs:domain webprotege:Programa ;
+                         rdfs:range webprotege:Sesion ;
+                         rdfs:label "se_compone_de" .
+
+
+###  http://webprotege.stanford.edu/se_le_asigna
+webprotege:se_le_asigna rdf:type owl:ObjectProperty ;
+                        rdfs:subPropertyOf owl:topObjectProperty ;
+                        rdfs:domain webprotege:Usuario ;
+                        rdfs:range webprotege:Programa ;
+                        rdfs:label "se_le_asigna" .
+
+
+###  http://webprotege.stanford.edu/tiene_calentamiento
+webprotege:tiene_calentamiento rdf:type owl:ObjectProperty ;
+                               rdfs:subPropertyOf owl:topObjectProperty ;
+                               rdfs:domain webprotege:Sesion ;
+                               rdfs:range webprotege:Ejercicio ;
+                               rdfs:label "tiene_calentamiento" .
+
+
+###  http://webprotege.stanford.edu/tiene_complementario
+webprotege:tiene_complementario rdf:type owl:ObjectProperty ;
+                                rdfs:subPropertyOf owl:topObjectProperty ;
+                                rdfs:domain webprotege:Sesion ;
+                                rdfs:range webprotege:ActividadComplementaria ;
+                                rdfs:label "tiene_complementario" .
+
+
+###  http://webprotege.stanford.edu/tiene_enfriamiento
+webprotege:tiene_enfriamiento rdf:type owl:ObjectProperty ;
+                              rdfs:subPropertyOf owl:topObjectProperty ;
+                              rdfs:domain webprotege:Sesion ;
+                              rdfs:range webprotege:Ejercicio ;
+                              rdfs:label "tiene_enfriamiento" .
+
+
+###  http://webprotege.stanford.edu/tiene_objetivo
+webprotege:tiene_objetivo rdf:type owl:ObjectProperty ;
+                          rdfs:subPropertyOf owl:topObjectProperty ;
+                          rdfs:domain webprotege:Programa ;
+                          rdfs:range webprotege:Objetivo ;
+                          rdfs:label "tiene_objetivo" .
+
+
+###  http://webprotege.stanford.edu/tiene_principal
+webprotege:tiene_principal rdf:type owl:ObjectProperty ;
+                           rdfs:subPropertyOf owl:topObjectProperty ;
+                           rdfs:domain webprotege:Sesion ;
+                           rdfs:range webprotege:Ejercicio ;
+                           rdfs:label "tiene_principal" .
+
+
+###  http://webprotege.stanford.edu/trabaja_objetivo
+webprotege:trabaja_objetivo rdf:type owl:ObjectProperty ;
+                            rdfs:subPropertyOf owl:topObjectProperty ;
+                            rdfs:domain webprotege:Ejercicio ;
+                            rdfs:range webprotege:Objetivo ;
+                            rdfs:label "trabaja_objetivo" .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  http://webprotege.stanford.edu/caidas_previas
+webprotege:caidas_previas rdf:type owl:DatatypeProperty ,
+                                   owl:FunctionalProperty ;
+                          rdfs:domain webprotege:Usuario ;
+                          rdfs:range xsd:boolean ;
+                          rdfs:label "caidas_previas" .
+
+
+###  http://webprotege.stanford.edu/dia
+webprotege:dia rdf:type owl:DatatypeProperty ,
+                        owl:FunctionalProperty ;
+               rdfs:domain webprotege:Sesion ;
+               rdfs:range xsd:int ;
+               rdfs:label "dia" .
+
+
+###  http://webprotege.stanford.edu/dias_disponibles
+webprotege:dias_disponibles rdf:type owl:DatatypeProperty ,
+                                     owl:FunctionalProperty ;
+                            rdfs:domain webprotege:Usuario ;
+                            rdfs:range xsd:int ;
+                            rdfs:label "dias_disponibles" .
+
+
+###  http://webprotege.stanford.edu/duracion_min
+webprotege:duracion_min rdf:type owl:DatatypeProperty ,
+                                 owl:FunctionalProperty ;
+                        rdfs:domain webprotege:Ejercicio ;
+                        rdfs:range xsd:int ;
+                        rdfs:label "duracion_min" .
+
+
+###  http://webprotege.stanford.edu/duracion_total
+webprotege:duracion_total rdf:type owl:DatatypeProperty ,
+                                   owl:FunctionalProperty ;
+                          rdfs:domain webprotege:Sesion ;
+                          rdfs:range xsd:int ;
+                          rdfs:label "duracion_total" .
+
+
+###  http://webprotege.stanford.edu/edad
+webprotege:edad rdf:type owl:DatatypeProperty ;
+                rdfs:subPropertyOf owl:topDataProperty ;
+                rdf:type owl:FunctionalProperty ;
+                rdfs:domain webprotege:Usuario ;
+                rdfs:range xsd:int ;
+                rdfs:label "edad" .
+
+
+###  http://webprotege.stanford.edu/escala_borg
+webprotege:escala_borg rdf:type owl:DatatypeProperty ,
+                                owl:FunctionalProperty ;
+                       rdfs:domain webprotege:Usuario ;
+                       rdfs:range xsd:int ;
+                       rdfs:label "escala_borg" .
+
+
+###  http://webprotege.stanford.edu/fase
+webprotege:fase rdf:type owl:DatatypeProperty ,
+                         owl:FunctionalProperty ;
+                rdfs:domain webprotege:Ejercicio ;
+                rdfs:range xsd:string ;
+                rdfs:label "fase" .
+
+
+###  http://webprotege.stanford.edu/intensidad
+webprotege:intensidad rdf:type owl:DatatypeProperty ,
+                               owl:FunctionalProperty ;
+                      rdfs:domain webprotege:Ejercicio ;
+                      rdfs:range xsd:string ;
+                      rdfs:label "intensidad" .
+
+
+###  http://webprotege.stanford.edu/material
+webprotege:material rdf:type owl:DatatypeProperty ;
+                    rdfs:domain webprotege:Ejercicio ;
+                    rdfs:range xsd:string ;
+                    rdfs:label "material" .
+
+
+###  http://webprotege.stanford.edu/nivel_forma
+webprotege:nivel_forma rdf:type owl:DatatypeProperty ,
+                                owl:FunctionalProperty ;
+                       rdfs:domain webprotege:Usuario ;
+                       rdfs:range xsd:string ;
+                       rdfs:label "nivel_forma" .
+
+
+###  http://webprotege.stanford.edu/nivel_minimo
+webprotege:nivel_minimo rdf:type owl:DatatypeProperty ,
+                                 owl:FunctionalProperty ;
+                        rdfs:domain webprotege:Ejercicio ;
+                        rdfs:range xsd:string ;
+                        rdfs:label "nivel_minimo" .
+
+
+###  http://webprotege.stanford.edu/nivel_programa
+webprotege:nivel_programa rdf:type owl:DatatypeProperty ,
+                                   owl:FunctionalProperty ;
+                          rdfs:domain webprotege:Programa ;
+                          rdfs:range xsd:string ;
+                          rdfs:label "nivel_programa" .
+
+
+###  http://webprotege.stanford.edu/nombre
+webprotege:nombre rdf:type owl:DatatypeProperty ,
+                           owl:FunctionalProperty ;
+                  rdfs:domain webprotege:Ejercicio ;
+                  rdfs:range xsd:string ;
+                  rdfs:label "nombre" .
+
+
+###  http://webprotege.stanford.edu/num_dias
+webprotege:num_dias rdf:type owl:DatatypeProperty ,
+                             owl:FunctionalProperty ;
+                    rdfs:domain webprotege:Programa ;
+                    rdfs:range xsd:int ;
+                    rdfs:label "num_dias" .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  http://webprotege.stanford.edu/ActividadComplementaria
+webprotege:ActividadComplementaria rdf:type owl:Class ;
+                                   rdfs:subClassOf webprotege:Ejercicio ;
+                                   rdfs:label "ActividadComplementaria" .
+
+
+###  http://webprotege.stanford.edu/Condicion
+webprotege:Condicion rdf:type owl:Class ;
+                     rdfs:label "Condicion" .
+
+
+###  http://webprotege.stanford.edu/Ejercicio
+webprotege:Ejercicio rdf:type owl:Class ;
+                     rdfs:comment "Ejercicio puede (0..N) tener relaciones: contraindicado_para y recomendado_para, atributo nombre es el nombre limpio (sin _, etc)" ,
+                                  "fase admite: calentamiento, principal, enfriamiento, complementaria" ,
+                                  "intensidad admite: baja/moderada/alta" ,
+                                  "material admite: ninguno, silla, pesas_ligeras, banda_elastica, colchoneta, bicicleta, piscina" ,
+                                  "nivel_minimo admite: inicial/mejora/mantenimiento" ;
+                     rdfs:label "Ejercicio" .
+
+
+###  http://webprotege.stanford.edu/EjercicioAerobico
+webprotege:EjercicioAerobico rdf:type owl:Class ;
+                             rdfs:subClassOf webprotege:Ejercicio ;
+                             rdfs:label "EjercicioAerobico" .
+
+
+###  http://webprotege.stanford.edu/EjercicioEquilibrio
+webprotege:EjercicioEquilibrio rdf:type owl:Class ;
+                               rdfs:subClassOf webprotege:Ejercicio ;
+                               rdfs:label "EjercicioEquilibrio" .
+
+
+###  http://webprotege.stanford.edu/EjercicioFlexibilidad
+webprotege:EjercicioFlexibilidad rdf:type owl:Class ;
+                                 rdfs:subClassOf webprotege:Ejercicio ;
+                                 rdfs:label "EjercicioFlexibilidad" .
+
+
+###  http://webprotege.stanford.edu/EjercicioFuerza
+webprotege:EjercicioFuerza rdf:type owl:Class ;
+                           rdfs:subClassOf webprotege:Ejercicio ;
+                           rdfs:label "EjercicioFuerza" .
+
+
+###  http://webprotege.stanford.edu/EnfermedadCronica
+webprotege:EnfermedadCronica rdf:type owl:Class ;
+                             rdfs:subClassOf webprotege:Condicion ;
+                             rdfs:label "EnfermedadCronica" .
+
+
+###  http://webprotege.stanford.edu/LimitacionFisica
+webprotege:LimitacionFisica rdf:type owl:Class ;
+                            rdfs:subClassOf webprotege:Condicion ;
+                            rdfs:label "LimitacionFisica" .
+
+
+###  http://webprotege.stanford.edu/Objetivo
+webprotege:Objetivo rdf:type owl:Class ;
+                    rdfs:subClassOf owl:Thing ;
+                    rdfs:label "Objetivo" .
+
+
+###  http://webprotege.stanford.edu/Programa
+webprotege:Programa rdf:type owl:Class ;
+                    rdfs:comment "nivel_programa admite: inicial/mejora/mantenimiento" ;
+                    rdfs:label "Programa" .
+
+
+###  http://webprotege.stanford.edu/Sesion
+webprotege:Sesion rdf:type owl:Class ;
+                  rdfs:comment "dia admite: 1..7" ;
+                  rdfs:label "Sesion" .
+
+
+###  http://webprotege.stanford.edu/Usuario
+webprotege:Usuario rdf:type owl:Class ;
+                   rdfs:comment "Usuario de la aplicación. Puede tener relación (0..N) padece_de (condición)" ,
+                                "nivel_forma admite: inicial/mejora/mantenimiento" ;
+                   rdfs:label "Usuario" .
+
+
+#################################################################
+#    Individuals
+#################################################################
+
+###  http://webprotege.stanford.edu/artrosis_rodilla
+webprotege:artrosis_rodilla rdf:type owl:NamedIndividual ,
+                                     webprotege:LimitacionFisica ;
+                            rdfs:label "artrosis_rodilla" .
+
+
+###  http://webprotege.stanford.edu/baile_suave
+webprotege:baile_suave rdf:type owl:NamedIndividual ,
+                                webprotege:ActividadComplementaria ;
+                       webprotege:contraindicado_para webprotege:movilidad_reducida ,
+                                                      webprotege:riesgo_caidas ;
+                       webprotege:recomendado_para webprotege:diabetes ,
+                                                   webprotege:obesidad ;
+                       webprotege:trabaja_objetivo webprotege:equilibrio ,
+                                                   webprotege:resistencia ;
+                       webprotege:duracion_min "30"^^xsd:int ;
+                       webprotege:fase "complementaria" ;
+                       webprotege:intensidad "moderada" ;
+                       webprotege:material "ninguno" ;
+                       webprotege:nivel_minimo "mejora" ;
+                       webprotege:nombre "Baile suave" ;
+                       rdfs:label "baile_suave" .
+
+
+###  http://webprotege.stanford.edu/banda_elastica_espalda
+webprotege:banda_elastica_espalda rdf:type owl:NamedIndividual ,
+                                           webprotege:EjercicioFuerza ;
+                                  webprotege:recomendado_para webprotege:dolor_lumbar ,
+                                                              webprotege:osteoporosis ;
+                                  webprotege:trabaja_objetivo webprotege:fortalecimiento_muscular ;
+                                  webprotege:duracion_min "15"^^xsd:int ;
+                                  webprotege:fase "principal" ;
+                                  webprotege:intensidad "moderada" ;
+                                  webprotege:material "banda_elastica" ;
+                                  webprotege:nivel_minimo "mejora" ;
+                                  webprotege:nombre "Fortalecimiento de espalda con banda elástica" ;
+                                  rdfs:label "banda_elastica_espalda" .
+
+
+###  http://webprotege.stanford.edu/bicicleta_estatica
+webprotege:bicicleta_estatica rdf:type owl:NamedIndividual ,
+                                       webprotege:EjercicioAerobico ;
+                              webprotege:contraindicado_para webprotege:dolor_lumbar ;
+                              webprotege:recomendado_para webprotege:artrosis_rodilla ,
+                                                          webprotege:diabetes ,
+                                                          webprotege:obesidad ;
+                              webprotege:trabaja_objetivo webprotege:resistencia ;
+                              webprotege:duracion_min "20"^^xsd:int ;
+                              webprotege:fase "principal" ;
+                              webprotege:intensidad "moderada" ;
+                              webprotege:material "bicicleta" ;
+                              webprotege:nivel_minimo "inicial" ;
+                              webprotege:nombre "Bicicleta estática" ;
+                              rdfs:label "bicicleta_estatica" .
+
+
+###  http://webprotege.stanford.edu/caminar_ritmo_moderado
+webprotege:caminar_ritmo_moderado rdf:type owl:NamedIndividual ,
+                                           webprotege:EjercicioAerobico ;
+                                  webprotege:contraindicado_para webprotege:movilidad_reducida ;
+                                  webprotege:recomendado_para webprotege:diabetes ,
+                                                              webprotege:enfermedad_cardiovascular ,
+                                                              webprotege:hipertension ,
+                                                              webprotege:obesidad ;
+                                  webprotege:trabaja_objetivo webprotege:resistencia ;
+                                  webprotege:duracion_min "25"^^xsd:int ;
+                                  webprotege:fase "principal" ;
+                                  webprotege:intensidad "moderada" ;
+                                  webprotege:material "ninguno" ;
+                                  webprotege:nivel_minimo "inicial" ;
+                                  webprotege:nombre "Caminar a ritmo moderado" ;
+                                  rdfs:label "caminar_ritmo_moderado" .
+
+
+###  http://webprotege.stanford.edu/caminar_talon_punta
+webprotege:caminar_talon_punta rdf:type owl:NamedIndividual ,
+                                        webprotege:EjercicioEquilibrio ;
+                               webprotege:contraindicado_para webprotege:movilidad_reducida ;
+                               webprotege:recomendado_para webprotege:riesgo_caidas ;
+                               webprotege:trabaja_objetivo webprotege:equilibrio ;
+                               webprotege:duracion_min "10"^^xsd:int ;
+                               webprotege:fase "principal" ;
+                               webprotege:intensidad "moderada" ;
+                               webprotege:material "ninguno" ;
+                               webprotege:nivel_minimo "mejora" ;
+                               webprotege:nombre "Caminar talón-punta" ;
+                               rdfs:label "caminar_talon_punta" .
+
+
+###  http://webprotege.stanford.edu/diabetes
+webprotege:diabetes rdf:type owl:NamedIndividual ,
+                             webprotege:EnfermedadCronica ;
+                    rdfs:label "diabetes" .
+
+
+###  http://webprotege.stanford.edu/dolor_lumbar
+webprotege:dolor_lumbar rdf:type owl:NamedIndividual ,
+                                 webprotege:LimitacionFisica ;
+                        rdfs:label "dolor_lumbar" .
+
+
+###  http://webprotege.stanford.edu/elevacion_brazos_pesas
+webprotege:elevacion_brazos_pesas rdf:type owl:NamedIndividual ,
+                                           webprotege:EjercicioFuerza ;
+                                  webprotege:contraindicado_para webprotege:hipertension ;
+                                  webprotege:recomendado_para webprotege:movilidad_reducida ,
+                                                              webprotege:osteoporosis ;
+                                  webprotege:trabaja_objetivo webprotege:fortalecimiento_muscular ;
+                                  webprotege:duracion_min "15"^^xsd:int ;
+                                  webprotege:fase "principal" ;
+                                  webprotege:intensidad "baja" ;
+                                  webprotege:material "pesas_ligeras" ;
+                                  webprotege:nivel_minimo "inicial" ;
+                                  webprotege:nombre "Elevación de brazos con pesas ligeras" ;
+                                  rdfs:label "elevacion_brazos_pesas" .
+
+
+###  http://webprotege.stanford.edu/enfermedad_cardiovascular
+webprotege:enfermedad_cardiovascular rdf:type owl:NamedIndividual ,
+                                              webprotege:EnfermedadCronica ;
+                                     rdfs:label "enfermedad_cardiovascular" .
+
+
+###  http://webprotege.stanford.edu/equilibrio
+webprotege:equilibrio rdf:type owl:NamedIndividual ,
+                               webprotege:Objetivo ;
+                      rdfs:label "equilibrio" .
+
+
+###  http://webprotege.stanford.edu/equilibrio_apoyo_silla
+webprotege:equilibrio_apoyo_silla rdf:type owl:NamedIndividual ,
+                                           webprotege:EjercicioEquilibrio ;
+                                  webprotege:recomendado_para webprotege:movilidad_reducida ,
+                                                              webprotege:riesgo_caidas ;
+                                  webprotege:trabaja_objetivo webprotege:equilibrio ;
+                                  webprotege:duracion_min "10"^^xsd:int ;
+                                  webprotege:fase "principal" ;
+                                  webprotege:intensidad "baja" ;
+                                  webprotege:material "silla" ;
+                                  webprotege:nivel_minimo "inicial" ;
+                                  webprotege:nombre "Equilibrio con apoyo en silla" ;
+                                  rdfs:label "equilibrio_apoyo_silla" .
+
+
+###  http://webprotege.stanford.edu/estiramiento_piernas_sentado
+webprotege:estiramiento_piernas_sentado rdf:type owl:NamedIndividual ,
+                                                 webprotege:EjercicioFlexibilidad ;
+                                        webprotege:recomendado_para webprotege:dolor_lumbar ,
+                                                                    webprotege:movilidad_reducida ;
+                                        webprotege:trabaja_objetivo webprotege:flexibilidad ;
+                                        webprotege:duracion_min "10"^^xsd:int ;
+                                        webprotege:fase "enfriamiento" ;
+                                        webprotege:intensidad "baja" ;
+                                        webprotege:material "silla" ;
+                                        webprotege:nivel_minimo "inicial" ;
+                                        webprotege:nombre "Estiramiento de piernas sentado" ;
+                                        rdfs:label "estiramiento_piernas_sentado" .
+
+
+###  http://webprotege.stanford.edu/flexibilidad
+webprotege:flexibilidad rdf:type owl:NamedIndividual ,
+                                 webprotege:Objetivo ;
+                        rdfs:label "flexibilidad" .
+
+
+###  http://webprotege.stanford.edu/fortalecimiento_muscular
+webprotege:fortalecimiento_muscular rdf:type owl:NamedIndividual ,
+                                             webprotege:Objetivo ;
+                                    rdfs:label "fortalecimiento_muscular" .
+
+
+###  http://webprotege.stanford.edu/hipertension
+webprotege:hipertension rdf:type owl:NamedIndividual ,
+                                 webprotege:EnfermedadCronica ;
+                        rdfs:label "hipertension" .
+
+
+###  http://webprotege.stanford.edu/jardineria_ligera
+webprotege:jardineria_ligera rdf:type owl:NamedIndividual ,
+                                      webprotege:ActividadComplementaria ;
+                             webprotege:contraindicado_para webprotege:dolor_lumbar ;
+                             webprotege:recomendado_para webprotege:hipertension ,
+                                                         webprotege:osteoporosis ;
+                             webprotege:trabaja_objetivo webprotege:flexibilidad ,
+                                                         webprotege:fortalecimiento_muscular ;
+                             webprotege:duracion_min "30"^^xsd:int ;
+                             webprotege:fase "complementaria" ;
+                             webprotege:intensidad "baja" ;
+                             webprotege:material "ninguno" ;
+                             webprotege:nivel_minimo "inicial" ;
+                             webprotege:nombre "Jardinería ligera" ;
+                             rdfs:label "jardineria_ligera" .
+
+
+###  http://webprotege.stanford.edu/marcha_suave_sitio
+webprotege:marcha_suave_sitio rdf:type owl:NamedIndividual ,
+                                       webprotege:EjercicioAerobico ;
+                              webprotege:contraindicado_para webprotege:movilidad_reducida ;
+                              webprotege:recomendado_para webprotege:diabetes ,
+                                                          webprotege:hipertension ;
+                              webprotege:trabaja_objetivo webprotege:resistencia ;
+                              webprotege:duracion_min "10"^^xsd:int ;
+                              webprotege:fase "calentamiento" ;
+                              webprotege:intensidad "baja" ;
+                              webprotege:material "ninguno" ;
+                              webprotege:nivel_minimo "inicial" ;
+                              webprotege:nombre "Marcha suave en el sitio" ;
+                              rdfs:label "marcha_suave_sitio" .
+
+
+###  http://webprotege.stanford.edu/movilidad_articular_suave
+webprotege:movilidad_articular_suave rdf:type owl:NamedIndividual ,
+                                              webprotege:EjercicioFlexibilidad ;
+                                     webprotege:recomendado_para webprotege:artrosis_rodilla ,
+                                                                 webprotege:movilidad_reducida ;
+                                     webprotege:trabaja_objetivo webprotege:flexibilidad ;
+                                     webprotege:duracion_min "10"^^xsd:int ;
+                                     webprotege:fase "calentamiento" ;
+                                     webprotege:intensidad "baja" ;
+                                     webprotege:material "ninguno" ;
+                                     webprotege:nivel_minimo "inicial" ;
+                                     webprotege:nombre "Movilidad articular suave" ;
+                                     rdfs:label "movilidad_articular_suave" .
+
+
+###  http://webprotege.stanford.edu/movilidad_reducida
+webprotege:movilidad_reducida rdf:type owl:NamedIndividual ,
+                                       webprotege:LimitacionFisica ;
+                              rdfs:label "movilidad_reducida" .
+
+
+###  http://webprotege.stanford.edu/natacion_suave
+webprotege:natacion_suave rdf:type owl:NamedIndividual ,
+                                   webprotege:EjercicioAerobico ;
+                          webprotege:contraindicado_para webprotege:problema_respiratorio ;
+                          webprotege:recomendado_para webprotege:artrosis_rodilla ,
+                                                      webprotege:dolor_lumbar ,
+                                                      webprotege:obesidad ;
+                          webprotege:trabaja_objetivo webprotege:flexibilidad ,
+                                                      webprotege:resistencia ;
+                          webprotege:duracion_min "30"^^xsd:int ;
+                          webprotege:fase "principal" ;
+                          webprotege:intensidad "moderada" ;
+                          webprotege:material "piscina" ;
+                          webprotege:nivel_minimo "mejora" ;
+                          webprotege:nombre "Natación suave" ;
+                          rdfs:label "natacion_suave" .
+
+
+###  http://webprotege.stanford.edu/obesidad
+webprotege:obesidad rdf:type owl:NamedIndividual ,
+                             webprotege:EnfermedadCronica ;
+                    rdfs:label "obesidad" .
+
+
+###  http://webprotege.stanford.edu/osteoporosis
+webprotege:osteoporosis rdf:type owl:NamedIndividual ,
+                                 webprotege:EnfermedadCronica ;
+                        rdfs:label "osteoporosis" .
+
+
+###  http://webprotege.stanford.edu/paseo_social
+webprotege:paseo_social rdf:type owl:NamedIndividual ,
+                                 webprotege:ActividadComplementaria ;
+                        webprotege:contraindicado_para webprotege:movilidad_reducida ;
+                        webprotege:recomendado_para webprotege:diabetes ,
+                                                    webprotege:enfermedad_cardiovascular ,
+                                                    webprotege:obesidad ;
+                        webprotege:trabaja_objetivo webprotege:resistencia ;
+                        webprotege:duracion_min "30"^^xsd:int ;
+                        webprotege:fase "complementaria" ;
+                        webprotege:intensidad "baja" ;
+                        webprotege:material "ninguno" ;
+                        webprotege:nivel_minimo "inicial" ;
+                        webprotege:nombre "Paseo social" ;
+                        rdfs:label "paseo_social" .
+
+
+###  http://webprotege.stanford.edu/petanca
+webprotege:petanca rdf:type owl:NamedIndividual ,
+                            webprotege:ActividadComplementaria ;
+                   webprotege:recomendado_para webprotege:hipertension ,
+                                               webprotege:movilidad_reducida ;
+                   webprotege:trabaja_objetivo webprotege:equilibrio ,
+                                               webprotege:flexibilidad ;
+                   webprotege:duracion_min "40"^^xsd:int ;
+                   webprotege:fase "complementaria" ;
+                   webprotege:intensidad "baja" ;
+                   webprotege:material "ninguno" ;
+                   webprotege:nivel_minimo "inicial" ;
+                   webprotege:nombre "Petanca" ;
+                   rdfs:label "petanca" .
+
+
+###  http://webprotege.stanford.edu/problema_respiratorio
+webprotege:problema_respiratorio rdf:type owl:NamedIndividual ,
+                                          webprotege:EnfermedadCronica ;
+                                 rdfs:label "problema_respiratorio" .
+
+
+###  http://webprotege.stanford.edu/resistencia
+webprotege:resistencia rdf:type owl:NamedIndividual ,
+                                webprotege:Objetivo ;
+                       rdfs:label "resistencia" .
+
+
+###  http://webprotege.stanford.edu/respiracion_relajacion
+webprotege:respiracion_relajacion rdf:type owl:NamedIndividual ,
+                                           webprotege:EjercicioFlexibilidad ;
+                                  webprotege:recomendado_para webprotege:enfermedad_cardiovascular ,
+                                                              webprotege:hipertension ,
+                                                              webprotege:problema_respiratorio ;
+                                  webprotege:trabaja_objetivo webprotege:flexibilidad ;
+                                  webprotege:duracion_min "10"^^xsd:int ;
+                                  webprotege:fase "enfriamiento" ;
+                                  webprotege:intensidad "baja" ;
+                                  webprotege:material "ninguno" ;
+                                  webprotege:nivel_minimo "inicial" ;
+                                  webprotege:nombre "Respiración y relajación" ;
+                                  rdfs:label "respiracion_relajacion" .
+
+
+###  http://webprotege.stanford.edu/riesgo_caidas
+webprotege:riesgo_caidas rdf:type owl:NamedIndividual ,
+                                  webprotege:LimitacionFisica ;
+                         rdfs:label "riesgo_caidas" .
+
+
+###  http://webprotege.stanford.edu/sentadilla_en_silla
+webprotege:sentadilla_en_silla rdf:type owl:NamedIndividual ,
+                                        webprotege:EjercicioFuerza ;
+                               webprotege:contraindicado_para webprotege:artrosis_rodilla ;
+                               webprotege:recomendado_para webprotege:movilidad_reducida ,
+                                                           webprotege:osteoporosis ;
+                               webprotege:trabaja_objetivo webprotege:fortalecimiento_muscular ;
+                               webprotege:duracion_min "15"^^xsd:int ;
+                               webprotege:fase "principal" ;
+                               webprotege:intensidad "baja" ;
+                               webprotege:material "silla" ;
+                               webprotege:nivel_minimo "inicial" ;
+                               webprotege:nombre "Sentadilla en silla" ;
+                               rdfs:label "sentadilla_en_silla" .
+
+
+###  http://webprotege.stanford.edu/taichi_suave
+webprotege:taichi_suave rdf:type owl:NamedIndividual ,
+                                 webprotege:ActividadComplementaria ;
+                        webprotege:recomendado_para webprotege:artrosis_rodilla ,
+                                                    webprotege:hipertension ,
+                                                    webprotege:riesgo_caidas ;
+                        webprotege:trabaja_objetivo webprotege:equilibrio ,
+                                                    webprotege:flexibilidad ;
+                        webprotege:duracion_min "30"^^xsd:int ;
+                        webprotege:fase "complementaria" ;
+                        webprotege:intensidad "baja" ;
+                        webprotege:material "ninguno" ;
+                        webprotege:nivel_minimo "inicial" ;
+                        webprotege:nombre "Tai Chi suave" ;
+                        rdfs:label "taichi_suave" .
+
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi
