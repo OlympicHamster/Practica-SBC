@@ -21,13 +21,16 @@
    (print ?question)
    (bind ?answer (read))
    (if (lexemep ?answer) then
-      (bind ?answer (lowcase ?answer)))
+      (bind ?answer (lowcase ?answer))
+   )
    (while (not (member$ ?answer ?allowed-values)) do
       (println "  [!] Valor no valido. Opciones permitidas: " ?allowed-values)
       (print ?question)
       (bind ?answer (read))
       (if (lexemep ?answer) then
-         (bind ?answer (lowcase ?answer))))
+         (bind ?answer (lowcase ?answer))
+      )
+   )
    ?answer)
 
 (deffunction MAIN::yes-or-no-p (?question)
@@ -71,7 +74,7 @@
    (bind ?edad (ask-int "1. Edad del usuario (65-110): " 65 110))
    (bind ?forma (ask-question "2. Nivel de forma actual (inicial / mejora / mantenimiento): "
                               inicial mejora mantenimiento))
-   (bind ?dias (ask-int "3. Dias disponibles a la semana (1-7): " 1 7))
+   (bind ?dias (ask-int "3. Dias disponibles a la semana (3-7): " 3 7))
    (bind ?borg (ask-int "4. Esfuerzo percibido habitual en escala de Borg (6=reposo, 12=ligero, 14+=intenso) [6-20]: " 6 20))
    (bind ?caidas (yes-or-no-p "5. Ha sufrido caidas en el ultimo año? (si/no): "))
 
@@ -120,13 +123,14 @@
    (export ?ALL))
 
 ;; --- FASE 2.1: ABSTRACCIÓN DE DATOS ---
-
+;; riesgo-caidas:every user who is 80+ or has had falls
 (defrule ABSTRACCION::inferir-riesgo-caidas
    (declare (salience 30))
-   ?u <- (object (is-a Usuario)
-                 (edad ?e)
-                 (caidas_previas ?c)
-                 (padece_de $?conds))
+      ?u <- (object  (is-a Usuario)
+                     (edad ?e)
+                     (caidas_previas ?c)
+                     (padece_de $?conds)
+            )
    (test (or (eq ?c TRUE) (>= ?e 80)))
    (test (not (member$ [riesgo_caidas] $?conds)))
    =>
@@ -141,7 +145,9 @@
    (assert (perfil-abstracto)))
 
 ;; --- FASE 2.2: ASOCIACIÓN HEURÍSTICA (Nivel e Intensidad) ---
-
+;; problem bc it sets already the duration when this is supposed to be only abstract solution
+;; sets a base program for users of level "inicial", Borg score >= 14, age is >= 80.
+;; this program has nivel inicial, intensidad max baja and duration 30-45min
 (defrule ABSTRACCION::nivel-conservador-inicial
    (declare (salience 20))
    (object (is-a Usuario) (edad ?e) (nivel_forma ?nf) (escala_borg ?b))
@@ -152,22 +158,34 @@
               (nivel-asignado TRUE)
               (intensidad-max "baja")
               (duracion-min 30)
-              (duracion-max 45)))
+              (duracion-max 45)
+   )
+)
 
+;; sets a base program for users age < 80, 
 (defrule ABSTRACCION::nivel-mejora
    (declare (salience 20))
-   (object (is-a Usuario) (edad ?e&:(< ?e 80)) (nivel_forma "mejora") (escala_borg ?b&:(< ?b 14)))
+   (object  (is-a Usuario) 
+            (edad ?e&:(< ?e 80)) 
+            (nivel_forma "mejora") 
+            (escala_borg ?b&:(< ?b 14))
+   )
    ?p <- (perfil-abstracto (nivel-asignado FALSE))
    =>
    (modify ?p (nivel "mejora")
               (nivel-asignado TRUE)
               (intensidad-max "moderada")
               (duracion-min 45)
-              (duracion-max 75)))
+              (duracion-max 75)
+   )
+)
 
 (defrule ABSTRACCION::nivel-mantenimiento
    (declare (salience 20))
-   (object (is-a Usuario) (edad ?e&:(< ?e 80)) (nivel_forma "mantenimiento") (escala_borg ?b&:(< ?b 14)))
+   (object (is-a Usuario) 
+            (edad ?e&:(< ?e 80)) 
+            (nivel_forma "mantenimiento") 
+            (escala_borg ?b&:(< ?b 14)))
    ?p <- (perfil-abstracto (nivel-asignado FALSE))
    =>
    (modify ?p (nivel "mantenimiento")
@@ -180,11 +198,14 @@
 
 (defrule ABSTRACCION::objetivo-equilibrio
    (declare (salience 15))
-   (object (is-a Usuario) (padece_de $? [riesgo_caidas] $?))
+   (object  (is-a Usuario) 
+            (padece_de $? [riesgo_caidas] $?)
+   )
    ?p <- (perfil-abstracto (objetivos $?objs))
    (test (not (member$ [equilibrio] $?objs)))
    =>
-   (modify ?p (objetivos (create$ $?objs [equilibrio]))))
+   (modify ?p (objetivos (create$ $?objs [equilibrio])))
+)
 
 (defrule ABSTRACCION::objetivo-resistencia
    (declare (salience 15))
