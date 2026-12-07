@@ -112,8 +112,17 @@
     (slot nivel_programa
         (type STRING)
         (create-accessor read-write))
+    (slot intensidad_maxima
+        (type STRING)
+        (create-accessor read-write))
     (slot num_dias
         (type INTEGER)
+        (create-accessor read-write))
+    (slot num_dias_max
+        (type INTEGER)
+        (create-accessor read-write))
+    (slot duracion_sesion
+        (type STRING)
         (create-accessor read-write))
 )
 
@@ -139,7 +148,16 @@
     (slot duracion_total
         (type INTEGER)
         (create-accessor read-write))
+    (slot duracion_sesion
+        (type STRING)
+        (create-accessor read-write))
 )
+
+
+
+
+
+
 
 (defclass Usuario "Usuario de la aplicación. Puede tener relación (0..N) padece_de (condición)"
     (is-a USER)
@@ -160,13 +178,14 @@
     (slot edad
         (type INTEGER)
         (create-accessor read-write))
-    (slot escala_borg
+    (slot esfuerzo_percibido
         (type INTEGER)
         (create-accessor read-write))
-    (slot nivel_forma
+    (slot nivel_forma_declarado
         (type STRING)
         (create-accessor read-write))
 )
+
 
 (definstances instances
     ([artrosis_rodilla] of LimitacionFisica
@@ -238,7 +257,7 @@
     )
 
     ([elevacion_brazos_pesas] of EjercicioFuerza
-         (contraindicado_para  [hipertension])
+         (contraindicado_para  [hipertension] [enfermedad_cardiovascular])
          (recomendado_para  [movilidad_reducida] [osteoporosis])
          (trabaja_objetivo  [fortalecimiento_muscular])
          (duracion_min  15)
@@ -287,14 +306,14 @@
     )
 
     ([jardineria_ligera] of ActividadComplementaria
-         (contraindicado_para  [dolor_lumbar])
-         (recomendado_para  [hipertension] [osteoporosis])
+         (contraindicado_para  [dolor_lumbar] [osteoporosis])
+         (recomendado_para  [hipertension] )
          (trabaja_objetivo  [flexibilidad] [fortalecimiento_muscular])
          (duracion_min  30)
          (fase  "complementaria")
          (intensidad  "baja")
          (material  "ninguno")
-         (nivel_minimo  "inicial")
+         (nivel_minimo  "mejora")
          (nombre  "Jardinería ligera")
     )
 
@@ -350,7 +369,7 @@
          (fase  "complementaria")
          (intensidad  "baja")
          (material  "ninguno")
-         (nivel_minimo  "inicial")
+         (nivel_minimo  "mejora")
          (nombre  "Paseo social")
     )
 
@@ -361,7 +380,7 @@
          (fase  "complementaria")
          (intensidad  "baja")
          (material  "ninguno")
-         (nivel_minimo  "inicial")
+         (nivel_minimo  "mejora")
          (nombre  "Petanca")
     )
 
@@ -404,7 +423,7 @@
          (fase  "complementaria")
          (intensidad  "baja")
          (material  "ninguno")
-         (nivel_minimo  "inicial")
+         (nivel_minimo  "mejora")
          (nombre  "Tai Chi suave")
     )
 

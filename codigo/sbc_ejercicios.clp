@@ -3,15 +3,19 @@
 ;;; Compatible con CLIPS 6.4.2
 ;;; =========================================================
 
+;;;falta quitar duracion max
 ;; Plantilla intermedia para las hipótesis de la Clasificación Heurística
 (deftemplate MAIN::perfil-abstracto
-   (slot nivel (type STRING) (default "inicial"))
-   (slot nivel-asignado (type SYMBOL) (default FALSE))
-   (slot intensidad-max (type STRING) (default "baja"))
-   (slot num-dias (type INTEGER) (default 3))
-   (slot duracion-min (type INTEGER) (default 30))
-   (slot duracion-max (type INTEGER) (default 45))
-   (multislot objetivos (type INSTANCE)))
+   (slot grupo-edad (type STRING) (default ""))
+   (slot escala-borg (type STRING) (default ""))
+   (slot nivel-forma (type STRING) (default ""))
+   (slot limitacion-articular (type SYMBOL) (default FALSE))
+   (slot riesgo-cardiometabolico (type SYMBOL) (default FALSE))
+   (slot riesgo-caidas (type SYMBOL) (default FALSE))
+   (slot fragilidad-muscular (type SYMBOL) (default FALSE))
+   (slot carga-patologica (type STRING) (default ""))
+   (multislot condiciones-activas(default (create$)))
+)
 
 ;;-----------------------------------------------------------
 ;; FUNCIONES AUXILIARES DE ENTRADA (Validación robusta)
@@ -31,13 +35,15 @@
          (bind ?answer (lowcase ?answer))
       )
    )
-   ?answer)
+   ?answer
+)
 
 (deffunction MAIN::yes-or-no-p (?question)
    (bind ?response (ask-question ?question si no s n))
    (if (or (eq ?response si) (eq ?response s))
       then TRUE
-      else FALSE))
+      else FALSE)
+)
 
 (deffunction MAIN::ask-int (?question ?min ?max)
    (print ?question)
@@ -46,7 +52,8 @@
       (println "  [!] Introduce un numero entero entre " ?min " y " ?max ".")
       (print ?question)
       (bind ?answer (read)))
-   ?answer)
+   ?answer
+)
 
 ;;-----------------------------------------------------------
 ;; CONTROL DE FLUJO EN MAIN
@@ -58,7 +65,8 @@
    (println crlf "===============================================================")
    (println "   SISTEMA BASADO EN EL CONOCIMIENTO: EJERCICIO FISICO (>65)")
    (println "===============================================================" crlf)
-   (focus PREGUNTAS ABSTRACCION FILTRADO PLANIFICACION SALIDA))
+   (focus PREGUNTAS ABSTRACCION CH FILTRADO PLANIFICACION SALIDA)
+)
 
 ;;; =========================================================
 ;;; MÓDULO 1: PREGUNTAS (Adquisición de evidencias)
@@ -66,8 +74,11 @@
 
 (defmodule PREGUNTAS
    (import MAIN ?ALL)
-   (export ?ALL))
+   (export ?ALL)
+)
 
+
+;; conversion de mi escala de esfuerzo, borg = 6 + 1,4 × esfuerzo percibido (0-10)
 (defrule PREGUNTAS::entrevistar-usuario
    (not (object (is-a Usuario)))
    =>
@@ -75,7 +86,15 @@
    (bind ?forma (ask-question "2. Nivel de forma actual (inicial / mejora / mantenimiento): "
                               inicial mejora mantenimiento))
    (bind ?dias (ask-int "3. Dias disponibles a la semana (3-7): " 3 7))
-   (bind ?borg (ask-int "4. Esfuerzo percibido habitual en escala de Borg (6=reposo, 12=ligero, 14+=intenso) [6-20]: " 6 20))
+
+   (print crlf "4. Cuando camina a su ritmo normal durante 10 minutos, ¿cuánto esfuerzo siente?")
+   (println " 1 = ninguno, como estar sentado")
+   (println " 3 = muy suave, podría cantar")
+   (println " 5 = moderado, podría hablar con frases completas pero no cantar")
+   (println " 7 = intenso, solo podría decir frases cortas")
+   (println " 10 = máximo, no podría continuar")
+   (bind ?esfuerzo (ask-int "Elija un número del 1 al 10: " 1 10)) 
+
    (bind ?caidas (yes-or-no-p "5. Ha sufrido caidas en el ultimo año? (si/no): "))
 
    (println crlf "6. Seleccione las patologias o limitaciones del usuario (introduzca el numero y pulse Enter):")
@@ -106,16 +125,17 @@
 
    (make-instance [usuario_actual] of Usuario
       (edad ?edad)
-      (nivel_forma (str-cat ?forma))
+      (nivel_forma_declarado (str-cat ?forma))
       (dias_disponibles ?dias)
-      (escala_borg ?borg)
+      (esfuerzo_percibido ?esfuerzo)
       (caidas_previas ?caidas)
       (padece_de ?condiciones))
 
-   (println crlf "[OK] Perfil de usuario registrado correctamente." crlf))
+   (println crlf "[OK] Perfil de usuario registrado correctamente." crlf)
+)
 
 ;;; =========================================================
-;;; MÓDULO 2: ABSTRACCION (Análisis - Clasificación Heurística)
+;;; MÓDULO 2: ABSTRACCION
 ;;; =========================================================
 
 (defmodule ABSTRACCION
@@ -123,148 +143,559 @@
    (export ?ALL))
 
 ;; --- FASE 2.1: ABSTRACCIÓN DE DATOS ---
-;; riesgo-caidas:every user who is 80+ or has had falls
-(defrule ABSTRACCION::inferir-riesgo-caidas
-   (declare (salience 30))
-      ?u <- (object  (is-a Usuario)
-                     (edad ?e)
-                     (caidas_previas ?c)
-                     (padece_de $?conds)
-            )
-   (test (or (eq ?c TRUE) (>= ?e 80)))
-   (test (not (member$ [riesgo_caidas] $?conds)))
-   =>
-   (slot-insert$ ?u padece_de 1 [riesgo_caidas])
-   (println "[ABSTRACCION] Detectado riesgo de caidas (edad >= 80 o caidas previas)."))
 
 (defrule ABSTRACCION::inicializar-perfil-abstracto
-   (declare (salience 25))
+   (declare (salience 100))
    (object (is-a Usuario))
    (not (perfil-abstracto))
    =>
-   (assert (perfil-abstracto)))
+   (assert (perfil-abstracto))
+)
 
-;; --- FASE 2.2: ASOCIACIÓN HEURÍSTICA (Nivel e Intensidad) ---
-;; problem bc it sets already the duration when this is supposed to be only abstract solution
-;; sets a base program for users of level "inicial", Borg score >= 14, age is >= 80.
-;; this program has nivel inicial, intensidad max baja and duration 30-45min
-(defrule ABSTRACCION::nivel-conservador-inicial
-   (declare (salience 20))
-   (object (is-a Usuario) (edad ?e) (nivel_forma ?nf) (escala_borg ?b))
-   (test (or (eq ?nf "inicial") (>= ?b 14) (>= ?e 80)))
-   ?p <- (perfil-abstracto (nivel-asignado FALSE))
+;;; A1. grupo_edad
+;;; 65-74 -> avanzada_ligera | 75-84 -> avanzada | >=85 -> muy_avanzada
+
+(defrule ABSTRACCION::A1-grupo-edad-avanzada-ligera
+   (declare (salience 50))
+   ?u <- (object  (is-a Usuario)
+                  (edad ?e&:(and (>= ?e 65) (<= ?e 74)))
+         )
+   ?p <- (perfil-abstracto (grupo-edad ""))
    =>
-   (modify ?p (nivel "inicial")
-              (nivel-asignado TRUE)
-              (intensidad-max "baja")
-              (duracion-min 30)
-              (duracion-max 45)
+   (modify ?p 
+      (grupo-edad "avanzada_ligera")
    )
 )
 
-;; sets a base program for users age < 80, 
-(defrule ABSTRACCION::nivel-mejora
-   (declare (salience 20))
-   (object  (is-a Usuario) 
-            (edad ?e&:(< ?e 80)) 
-            (nivel_forma "mejora") 
-            (escala_borg ?b&:(< ?b 14))
-   )
-   ?p <- (perfil-abstracto (nivel-asignado FALSE))
+(defrule ABSTRACCION::A1-grupo-edad-avanzada
+   (declare (salience 50))
+   ?u <- (object (is-a Usuario)
+                 (edad ?e&:(and (>= ?e 75) (<= ?e 84)))
+         )
+   ?p <- (perfil-abstracto (grupo-edad ""))
    =>
-   (modify ?p (nivel "mejora")
-              (nivel-asignado TRUE)
-              (intensidad-max "moderada")
-              (duracion-min 45)
-              (duracion-max 75)
-   )
+   (modify ?p (grupo-edad "avanzada"))
 )
 
-(defrule ABSTRACCION::nivel-mantenimiento
-   (declare (salience 20))
-   (object (is-a Usuario) 
-            (edad ?e&:(< ?e 80)) 
-            (nivel_forma "mantenimiento") 
-            (escala_borg ?b&:(< ?b 14)))
-   ?p <- (perfil-abstracto (nivel-asignado FALSE))
+(defrule ABSTRACCION::A1-grupo-edad-muy-avanzada
+   (declare (salience 50))
+   ?u <- (object (is-a Usuario)
+                 (edad ?e&:(>= ?e 85))
+         )
+   ?p <- (perfil-abstracto (grupo-edad ""))
    =>
-   (modify ?p (nivel "mantenimiento")
-              (nivel-asignado TRUE)
-              (intensidad-max "moderada")
-              (duracion-min 50)
-              (duracion-max 90)))
-
-;; --- FASE 2.2: ASOCIACIÓN HEURÍSTICA (Objetivos Terapéuticos) ---
-
-(defrule ABSTRACCION::objetivo-equilibrio
-   (declare (salience 15))
-   (object  (is-a Usuario) 
-            (padece_de $? [riesgo_caidas] $?)
-   )
-   ?p <- (perfil-abstracto (objetivos $?objs))
-   (test (not (member$ [equilibrio] $?objs)))
-   =>
-   (modify ?p (objetivos (create$ $?objs [equilibrio])))
+   (modify
+    ?p (grupo-edad "muy_avanzada"))
 )
 
-(defrule ABSTRACCION::objetivo-resistencia
-   (declare (salience 15))
+
+;;; A2. nivel-borg
+(defrule ABSTRACCION::A2-escala-borg-esfuerzo-minimo
+   (declare (salience 50))
+   ?u <- (object (is-a Usuario)
+                 (esfuerzo_percibido ?b&:(and (>= ?b 1) (<= ?b 3)))
+         )
+   ?p <- (perfil-abstracto (escala-borg ""))
+   =>
+   (modify ?p (escala-borg "esfuerzo_minimo"))
+)
+
+(defrule ABSTRACCION::A2-escala-borg-esfuerzo-moderado
+   (declare (salience 50))
+   ?u <- (object (is-a Usuario)
+                 (esfuerzo_percibido ?b&:(and (>= ?b 4) (<= ?b 6)))
+         )
+   ?p <- (perfil-abstracto (escala-borg ""))
+   =>
+   (modify ?p (escala-borg "esfuerzo_moderado"))
+)
+
+(defrule ABSTRACCION::A2-escala-borg-esfuerzo-elevado
+   (declare (salience 50))
+   ?u <- (object (is-a Usuario)
+                 (esfuerzo_percibido ?b&:(and (>= ?b 7) (<= ?b 10)))
+         )
+   ?p <- (perfil-abstracto (escala-borg ""))
+   =>
+   (modify ?p (escala-borg "esfuerzo_elevado"))
+)
+
+;;; A3. carga_patologica
+;;; 0-1 -> baja | 2-3 -> media | >=4 -> alta
+(deffunction puntos-patologia (?p)
+   (switch ?p
+      (case enfermedad_cardiovascular then 3)
+      (case diabetes                  then 2)
+      (case problema_respiratorio     then 2)
+      (case movilidad_reducida        then 2)
+      (case hipertension              then 1)
+      (case obesidad                  then 1)
+      (case osteoporosis              then 1)
+      (case artrosis_rodilla          then 1)
+      (case dolor_lumbar              then 1)
+      (default 0))
+)
+
+(deffunction suma-puntos ($?lista)
+   (bind ?total 0)
+   (progn$ (?p ?lista)
+      (bind ?total (+ ?total (puntos-patologia ?p))))
+   ?total
+)
+
+(defrule ABSTRACCION::A3-carga-patologica-alta
+   (declare (salience 50))
+   ?u <- (object (is-a Usuario)
+                 (padece_de $?pat))
+   (test (>= (suma-puntos $?pat) 4))
+   ?p <- (perfil-abstracto (carga-patologica ""))
+   =>
+   (modify ?p (carga-patologica "alta"))
+)
+
+(defrule ABSTRACCION::A3-carga-patologica-media
+   (declare (salience 50))
+   ?u <- (object (is-a Usuario)
+                 (padece_de $?pat))
+   (test (and (>= (suma-puntos $?pat) 2)
+              (<  (suma-puntos $?pat) 4)))
+   ?p <- (perfil-abstracto (carga-patologica ""))
+   =>
+   (modify ?p (carga-patologica "media"))
+)
+
+(defrule ABSTRACCION::A3-carga-patologica-baja
+   (declare (salience 50))
+   ?u <- (object (is-a Usuario)
+                 (padece_de $?pat))
+   (test (< (suma-puntos $?pat) 2))
+   ?p <- (perfil-abstracto (carga-patologica ""))
+   =>
+   (modify ?p (carga-patologica "baja"))
+)
+
+;;; A4. nivel_forma
+(defrule ABSTRACCION::A4-nivel-forma-inicial
+   (declare (salience 40))
+   ?u <- (object (is-a Usuario))
+   ?p <- (perfil-abstracto (nivel-forma "")
+                           (escala-borg ?nb&:(eq ?nb "esfuerzo_elevado"))
+         )
+   =>
+   (modify ?p (nivel-forma "inicial"))
+)
+
+(defrule ABSTRACCION::A4-nivel-forma-general
+   (declare (salience 40))
+   ?u <- (object (is-a Usuario)
+                 (nivel_forma_declarado ?nf)
+         )
+   ?p <- (perfil-abstracto (nivel-forma "") (escala-borg ?nb&:(neq ?nb "esfuerzo_elevado")))
+   =>
+   (modify ?p (nivel-forma ?nf))
+)
+
+;;; A5. limitacion_articular 
+(defrule ABSTRACCION::A5-limitacion-articular
+   (declare (salience 50))
+   ?u <- (object (is-a Usuario)
+                 (padece_de $?conds))
+   (test (or (member$ [artrosis_rodilla] $?conds)
+             (member$ [dolor_lumbar] $?conds)
+             (member$ [movilidad_reducida] $?conds)))
+   ?p <- (perfil-abstracto (limitacion-articular FALSE))
+   =>
+   (modify ?p (limitacion-articular TRUE))
+)
+
+;;; A6. riesgo_cardiometabolico 
+(defrule ABSTRACCION::A6-riesgo-cardiometabolico
+   (declare (salience 50))
+   ?u <- (object (is-a Usuario)
+                 (padece_de $?conds))
+   (test (or (member$ [diabetes] $?conds)
+             (member$ [enfermedad_cardiovascular] $?conds)
+             (member$ [hipertension] $?conds)
+             (member$ [obesidad] $?conds)))
+   ?p <- (perfil-abstracto (riesgo-cardiometabolico FALSE))
+   =>
+   (modify ?p (riesgo-cardiometabolico TRUE))
+)
+
+;;; A7. fragilidad_muscular 
+(defrule ABSTRACCION::A7-fragilidad-muscular
+   (declare (salience 30))
    (object (is-a Usuario)
-           (padece_de $? ?c&:(member$ ?c (create$ [diabetes] [obesidad] [enfermedad_cardiovascular] [hipertension])) $?))
-   ?p <- (perfil-abstracto (objetivos $?objs))
-   (test (not (member$ [resistencia] $?objs)))
+           (padece_de $?conds))
+   ?p <- (perfil-abstracto (nivel-forma ?nf&~"")
+                           (grupo-edad ?ge)
+                           (escala-borg ?nb&~"")
+                           (fragilidad-muscular FALSE))
+   (test (or (eq ?ge "muy_avanzada")
+             (member$ [problema_respiratorio] $?conds)
+             (eq ?nb "esfuerzo_elevado")
+             (and (eq ?ge "avanzada") (eq ?nf "inicial"))))
    =>
-   (modify ?p (objetivos (create$ $?objs [resistencia]))))
+   (modify ?p (fragilidad-muscular TRUE))
+)
 
-(defrule ABSTRACCION::objetivo-fuerza
-   (declare (salience 15))
-   (object (is-a Usuario) (padece_de $? [osteoporosis] $?))
-   ?p <- (perfil-abstracto (objetivos $?objs))
-   (test (not (member$ [fortalecimiento_muscular] $?objs)))
+;;; A8. riesgo_caidas 
+(defrule ABSTRACCION::A8-riesgo-caidas
+   (declare (salience 20))
+   ?u <- (object  (is-a Usuario)
+                  (caidas_previas ?c)
+                  (padece_de $?conds)
+         )
+   ?p <- (perfil-abstracto (condiciones-activas $?conds)
+                           (grupo-edad ?ge)
+                           (fragilidad-muscular ?fm)
+                           (limitacion-articular ?la)
+                           (escala-borg ?nb)
+                           (riesgo-caidas FALSE)
+         )
+   (test (or (eq ?c TRUE)
+             (eq ?ge "muy_avanzada")
+             (member$ [mobilidad_reducida] $?conds)
+             (and ?fm ?la)
+             (and (eq ?nb "esfuerzo_elevado") (neq ?ge "avanzada_ligera")))
+         )
+   (test (not (member$ [riesgo_caidas] $?conds)))
    =>
-   (modify ?p (objetivos (create$ $?objs [fortalecimiento_muscular]))))
+   (modify ?p
+      (riesgo-caidas TRUE)
+   )
+)
 
-(defrule ABSTRACCION::objetivo-flexibilidad
-   (declare (salience 15))
-   (object (is-a Usuario)
-           (padece_de $? ?c&:(member$ ?c (create$ [artrosis_rodilla] [dolor_lumbar] [movilidad_reducida])) $?))
-   ?p <- (perfil-abstracto (objetivos $?objs))
-   (test (not (member$ [flexibilidad] $?objs)))
-   =>
-   (modify ?p (objetivos (create$ $?objs [flexibilidad]))))
-
-(defrule ABSTRACCION::objetivos-por-defecto
+;;;A9-condiciones-activas
+(defrule ABSTRACCION::A9-condiciones-activas
    (declare (salience 10))
-   ?p <- (perfil-abstracto (objetivos))
+   (object  (is-a Usuario)
+            (padece_de $?conds&:(> (length$ $?conds) 0))
+   )
+   ?p <- (perfil-abstracto (condiciones-activas ))
    =>
-   (modify ?p (objetivos (create$ [resistencia] [fortalecimiento_muscular]))))
+   (modify
+       ?p 
+      (condiciones-activas $?conds)
+   )
+)
 
-;; --- FASE 2.3: REFINAMIENTO Y CREACIÓN DEL PROGRAMA ---
+(defrule ABSTRACCION::A9-condiciones-activas-riesgo-caidas
+   (declare (salience 10))
+   ?p <- (perfil-abstracto (condiciones-activas $?conds) (riesgo-caidas TRUE))
+   (test (not (member$ [equilibrio] $?conds)))
+   =>
+   (modify ?p (condiciones-activas (create$ $?conds [equilibrio])))
+)
 
-(defrule ABSTRACCION::refinar-y-crear-programa
-   (declare (salience 5))
-   ?u <- (object (is-a Usuario) (dias_disponibles ?disp))
-   ?p <- (perfil-abstracto (nivel ?niv) (objetivos $?objs))
+
+
+
+
+
+;;; =========================================================
+;;; MÓDULO 3: CLASIFICACIÓN HEURÍSTICA (CH) (Nivel, Intensidad y Objetivos)
+;;; =========================================================
+
+(defmodule CH
+   (import MAIN ?ALL)
+   (export ?ALL))
+
+;;; CH1. nivel_programa
+(defrule CH::CH1-nivel-programa
+   (declare (salience 50))
+   (perfil-abstracto (nivel-forma ?niv&~""))
    (not (object (is-a Programa)))
    =>
-   (bind ?dias-final (max 3 ?disp))
-   (if (and (eq ?niv "inicial") (> ?dias-final 4)) then (bind ?dias-final 4))
-   (if (and (eq ?niv "mejora") (> ?dias-final 5)) then (bind ?dias-final 5))
-   (if (and (eq ?niv "mantenimiento") (> ?dias-final 6)) then (bind ?dias-final 6))
+   (make-instance [programa] of Programa (nivel_programa ?niv))
+)
 
-   (make-instance [programa_actual] of Programa
-      (nivel_programa ?niv)
-      (num_dias ?dias-final)
-      (tiene_objetivo $?objs))
 
-   (send ?u put-se_le_asigna (create$ [programa_actual]))
-   (println "[ABSTRACCION] Programa generado -> Nivel: " ?niv
-            " | Dias/semana: " ?dias-final
-            " | Objetivos: " $?objs crlf))
+;;;CH2. intensidad_maxima
+(defrule CH::CH2-intensidad-maxima-baja
+   (declare (salience 50))
+   (object (is-a Programa)
+           (intensidad_maxima "")
+   )
+   (perfil-abstracto (nivel-forma ?niv&~"")
+                     (escala-borg ?eb&~"")
+                     (carga-patologica ?cp&~"")
+                     (grupo-edad ?ge&~"")
+                     (riesgo-cardiometabolico ?rc)
+                     (riesgo-caidas ?rca)
+                     (condiciones-activas $?conds))
+   (test (or (eq ?cp "alta")
+             (eq ?eb "esfuerzo_elevado")
+             (eq ?ge "muy_avanzada")
+             (and (member$ [problema_respiratorio] $?conds) (neq ?eb "esfuerzo_minimo"))
+             (and (eq ?cp "media") ?rc (eq ?eb "esfuerzo_moderado"))
+             (and (eq ?niv "inicial") (or (neq ?eb "esfuerzo_minimo") (neq ?cp "baja") ?rca))))
+   =>
+   (modify-instance [programa]
+      (intensidad_maxima "baja"))
+)
+
+
+(defrule CH::CH2-intensidad-maxima-moderada
+   (declare (salience 40))
+   (object (is-a Programa)
+           (intensidad_maxima ?imax&"")
+   )
+   =>
+   (modify-instance [programa] (intensidad_maxima "moderada"))
+)
+
+;;;CH3. duracion_sesion
+
+(defrule CH::CH3-duracion-sesion-corta
+   (declare (salience 50))
+   (object (is-a Programa)
+           (duracion_sesion "")
+   )
+   (perfil-abstracto (carga-patologica ?cp&~"")
+                     (escala-borg ?eb&~"")
+                     (grupo-edad ?ge&~"")
+                     (condiciones-activas $?conds))
+   (test (or (eq ?cp "alta")
+             (eq ?eb "esfuerzo_elevado")
+             (eq ?ge "muy_avanzada")
+             (and (member$ [problema_respiratorio] $?conds) (neq ?eb "esfuerzo_minimo"))))
+   =>
+   (modify-instance [programa] (duracion_sesion "corta"))
+)
+
+(defrule CH::CH3-duracion-sesion-larga
+   (declare (salience 50))
+   (object (is-a Programa)
+           (duracion_sesion "")
+   )
+   (perfil-abstracto (carga-patologica ?cp&~"")
+                     (escala-borg ?eb&~"")
+                     (grupo-edad ?ge&~"")
+                     (nivel-forma ?niv&~"")
+                     (riesgo-caidas ?rca))
+   (test (and  (neq ?niv "inicial")
+               (eq ?eb "esfuerzo_minimo")
+               (eq ?cp "baja")
+               (eq ?ge "avanzada_ligera")
+               (not ?rca)
+         )
+   )
+   =>
+   (modify-instance [programa] (duracion_sesion "larga"))
+)
+
+(defrule CH::CH3-duracion-sesion-media
+   (declare (salience 40))
+   (object (is-a Programa)
+            (duracion_sesion ?dur&"")
+   )
+   =>
+   (modify-instance [programa] (duracion_sesion "media"))
+)
+
+
+;;;CH4. num_dias_max
+
+(defrule CH::CH4-num-dias-max-3
+   (declare (salience 50))
+   (object (is-a Programa) (num_dias_max 0))
+   (perfil-abstracto (carga-patologica ?cp&~"")
+                     (grupo-edad ?ge&~"")
+                     (escala-borg ?eb&~"")
+   )  
+  (test (or (eq ?cp "alta")
+            (eq ?ge "muy_avanzada")
+            (eq ?eb "esfuerzo_elevado")
+         )
+   )
+   =>
+   (modify-instance [programa] (num_dias_max 3))
+)
+
+(defrule CH::CH4-num-dias-max-4
+   (declare (salience 45))
+   (object (is-a Programa) (num_dias_max 0))
+   (perfil-abstracto (nivel-forma ?nf&~"")
+                     (carga-patologica ?cp&~"")
+                     (grupo-edad ?ge&~"")
+   )  
+  (test (or (eq ?nf "inicial") 
+            (eq ?cp "media")
+            (eq ?ge "avanzada")
+         )
+   )
+   =>
+   (modify-instance [programa] (num_dias_max 4))
+)
+
+(defrule CH::CH4-num-dias-max-6
+   (declare (salience 40))
+   ?pr <- (object (is-a Programa) (num_dias_max 0))
+   (perfil-abstracto (nivel-forma ?nf&~"")
+                     (carga-patologica ?cp&~"")
+                     (grupo-edad ?ge&~"")
+                     (escala-borg ?eb&~"")
+                     (riesgo-caidas ?rca))
+   (test (and (eq ?nf "mantenimiento")
+             (eq ?cp "baja")
+             (eq ?ge "avanzada_ligera")
+             (eq ?eb "esfuerzo_minimo")
+             (not ?rca)))
+   =>
+   (modify-instance ?pr (num_dias_max 6))
+)
+
+(defrule CH::CH4-num-dias-max-5
+   (declare (salience 35))
+   (object (is-a Programa)
+           (num_dias_max ?ndm))
+   (test (eq ?ndm 0))
+   =>
+   (modify-instance [programa]
+      (num_dias_max 5)
+   )
+)
+
+;;; CH5. objetivos
+
+(defrule CH::CH5-objetivo-fortalecimiento-muscular
+   (declare (salience 30))
+   ?pr <- (object (is-a Programa) (tiene_objetivo $?objs))
+   (test (not (member$ [fortalecimiento-muscular] $?objs)))
+   =>
+   (modify-instance ?pr (tiene_objetivo (create$ ?objs [fortalecimiento-muscular])))
+)
+
+(defrule CH::CH5-objetivo-equilibrio-prevencion
+   (declare (salience 40))
+   ?pr <- (object (is-a Programa) (tiene_objetivo $?objs))
+   (perfil-abstracto (riesgo-caidas ?rca)
+                     (condiciones-activas $?conds)
+   )
+   (test (and  (or   (member$ [osteoporosis] $?conds) (eq ?rca TRUE))
+               (not (member$ [equilibrio] $?objs))
+         )
+   )
+   =>
+   (modify-instance ?pr (tiene_objetivo (create$ ?objs [equilibrio])))
+)
+
+(defrule CH::CH5-objetivo-resistencia
+   (declare (salience 20))
+   ?pr <- (object (is-a Programa) (tiene_objetivo $?objs))
+   (perfil-abstracto (nivel-forma ?niv&~"")
+                     (riesgo-cardiometabolico ?rcm)
+   )
+   (test (and  (or   (eq ?rcm TRUE)
+                     (neq ?niv "inicial")
+               )
+               (not (member$ [resistencia] $?objs))
+         )
+   )
+   =>
+   (modify-instance ?pr (tiene_objetivo (create$ ?objs [resistencia])))
+)
+
+(defrule CH::CH5-objetivo-equilibrio-mantenimiento
+   (declare (salience 10))
+   ?pr <- (object (is-a Programa) (tiene_objetivo $?objs))
+   (perfil-abstracto (nivel-forma ?niv&~""))
+   (test (and (eq ?niv "mantenimiento")
+               (not (member$ [equilibrio] $?objs))
+         )
+   )
+   =>
+   (modify-instance ?pr (tiene_objetivo (create$ ?objs [equilibrio])))
+)
+
+
+(defrule CH::CH5-objetivo-flexibilidad
+   (declare (salience 0))
+   ?pr <- (object (is-a Programa) (tiene_objetivo $?objs))
+   (perfil-abstracto (limitacion-articular ?la)
+                     (grupo-edad ?ge&~"")
+                     (nivel-forma ?niv&~"")
+   )
+   (test (and  (or   ?la
+                     (neq ?ge "avanzada_ligera")
+                     (eq ?niv "mantenimiento")
+               )
+               (not (member$ [flexibilidad] $?objs))
+         )
+   )
+   =>
+   (modify-instance ?pr (tiene_objetivo (create$ ?objs [flexibilidad])))
+)
+
+
+(defrule CH::CH5-recortar-objetivos-corta
+   (declare (salience -10))
+   ?pr <- (object (is-a Programa)
+                 (tiene_objetivo $?objs)
+                 (duracion_sesion ?dur))
+   (test (and (eq ?dur "corta")
+              (> (length$ $?objs) 2)))
+   =>
+   (modify-instance ?pr (tiene_objetivo (subseq$ $?objs 1 2)))
+)
+
+(defrule CH::CH5-recortar-objetivos-general
+   (declare (salience -10))
+   ?pr <- (object (is-a Programa) (tiene_objetivo $?objs))
+   (test (> (length$ $?objs) 3))
+   =>
+   (modify-instance ?pr (tiene_objetivo (subseq$ $?objs 1 3)))
+)
+
+
+
 
 ;;; =========================================================
-;;; PASO 2: SÍNTESIS - FILTRADO Y PLANIFICACIÓN CONSTRUCTIVA
+;;; MÓDULO 4: FILTRADO (Poda de contraindicaciones y valoración)
 ;;; =========================================================
+
+
+;;; funciones auxiliares para la planificación de sesiones y control de cupos
+(deffunction MAIN::ord-nivel (?n)
+   (switch ?n (case "inicial" then 1) (case "mejora" then 2) (case "mantenimiento" then 3) (default 0)))
+
+(deffunction MAIN::ord-intensidad (?i)
+   (switch ?i (case "baja" then 1) (case "moderada" then 2) (default 3)))
+
+(deffunction MAIN::tope-total (?ds)
+   (switch ?ds (case "corta" then 35) (case "media" then 65) (case "larga" then 80) (default 65)))
+
+(deffunction MAIN::tope-central (?ds) (- (tope-total ?ds) 20))
+
+(deffunction MAIN::tope-principal (?ds)
+   (switch ?ds (case "corta" then 15) (case "media" then 25) (case "larga" then 35) (default 25)))
+
+(deffunction MAIN::max-complementarias (?niv)
+   (switch ?niv (case "mejora" then 1) (case "mantenimiento" then 2) (default 0)))
+
+(deffunction MAIN::toca-complementaria (?niv ?nd ?d ?cs ?ds)
+   (and (neq ?ds "corta") (>= ?nd 4) (evenp ?d) (< ?cs (max-complementarias ?niv))))
+
+(deffunction MAIN::cupo-principales (?niv ?toca)
+   (switch ?toca
+      (case TRUE then 1)
+      (default (switch ?niv (case "inicial" then 1) (case "mejora" then 2) (default 3)))))
+
+(deffunction MAIN::cabe-principal (?dur-act ?dur ?niv ?nd ?d ?cs ?ds)
+   (<= (+ (- ?dur-act 10) ?dur)
+       (min (tope-principal ?ds)
+            (switch (toca-complementaria ?niv ?nd ?d ?cs ?ds)
+               (case TRUE then (- (tope-central ?ds) 30))
+               (default 999)))))
+
+(deffunction MAIN::contar-coincidencias (?lista1 ?lista2)
+   (bind ?count 0)
+   (progn$ (?elem ?lista1)
+      (if (member$ ?elem ?lista2) then
+         (bind ?count (+ ?count 1))))
+   ?count
+)
 
 ;; Plantilla para los candidatos válidos tras la poda médica
 (deftemplate MAIN::ejercicio-candidato
@@ -274,26 +705,17 @@
    (slot duracion (type INTEGER))
    (slot puntuacion (type INTEGER) (default 0))
    (slot veces-usado (type INTEGER) (default 0))
-   (slot ultimo-dia (type INTEGER) (default -1)))
+   (slot ultimo-dia (type INTEGER) (default -1))
+)
 
 ;; Plantilla de control para la construcción paso a paso de sesiones
 (deftemplate MAIN::estado-planificacion
    (slot dia-actual (type INTEGER) (default 1))
    (slot fase-actual (type STRING) (default "crear-sesion"))
    (slot principales-asignados (type INTEGER) (default 0))
-   (slot complementarias-semana (type INTEGER) (default 0)))
+   (slot complementarias-semana (type INTEGER) (default 0))
+)
 
-;; Función auxiliar: cuenta cuántos elementos de ?lista1 están en ?lista2
-(deffunction MAIN::contar-coincidencias (?lista1 ?lista2)
-   (bind ?count 0)
-   (progn$ (?elem ?lista1)
-      (if (member$ ?elem ?lista2) then
-         (bind ?count (+ ?count 1))))
-   ?count)
-
-;;; =========================================================
-;;; MÓDULO 3: FILTRADO (Poda de contraindicaciones y valoración)
-;;; =========================================================
 
 (defmodule FILTRADO
    (import MAIN ?ALL)
@@ -302,21 +724,25 @@
 ;; Regla informativa: registra los ejercicios descartados por contraindicación médica
 (defrule FILTRADO::notificar-contraindicacion
    (declare (salience 30))
-   (object (is-a Usuario) (padece_de $?conds))
+   (perfil-abstracto (condiciones-activas $?conds))
    (object (is-a Ejercicio)
            (nombre ?nom)
            (contraindicado_para $?contra))
    (test (> (contar-coincidencias $?contra $?conds) 0))
    =>
-   (println "[FILTRADO] Excluido '" ?nom "' por contraindicacion medica."))
+   (println "[FILTRADO] Excluido '" ?nom "' por contraindicacion medica.")
+)
 
 ;; Proponer y puntuar ejercicios seguros y compatibles con el nivel
 (defrule FILTRADO::seleccionar-y-puntuar-candidatos
    (declare (salience 20))
-   (object (is-a Usuario) (padece_de $?conds))
-   (perfil-abstracto (nivel ?niv)
-                     (intensidad-max ?imax)
-                     (objetivos $?objs-prog))
+   (object (is-a Usuario))
+   (perfil-abstracto (condiciones-activas $?conds))
+   (object  (is-a Programa)
+            (nivel_programa ?niv&~"")
+            (tiene_objetivo $?objs-prog) 
+            (intensidad_maxima ?imax&~"")
+   )
    ?ej <- (object (is-a Ejercicio)
                   (nombre ?nom)
                   (fase ?fase)
@@ -326,12 +752,20 @@
                   (contraindicado_para $?contra)
                   (recomendado_para $?recom)
                   (trabaja_objetivo $?objs-ej))
+
    ;; 1. Poda por seguridad médica
    (test (= (contar-coincidencias $?contra $?conds) 0))
+
    ;; 2. Poda por intensidad máxima permitida
-   (test (or (eq ?imax "moderada") (eq ?int "baja")))
+   (test (and   (<= (ord-intensidad ?int) (ord-intensidad ?imax))
+               (or   (not (member$ [riesgo-caidas] $?conds))
+                     (not (member$ [equilibrio] $?objs-ej))
+                     (eq ?int "baja")
+               )
+         )
+   )
    ;; 3. Poda por nivel mínimo exigido
-   (test (or (neq ?niv "inicial") (eq ?nmin "inicial")))
+   (test (<= (ord-nivel ?nmin) (ord-nivel ?niv)))
    (not (ejercicio-candidato (ejercicio ?ej)))
    =>
    ;; Evaluación heurística de afinidad terapéutica
@@ -339,12 +773,17 @@
    (bind ?bonus-obj (* 10 (contar-coincidencias $?objs-ej $?objs-prog)))
    (bind ?score (+ 10 ?bonus-cond ?bonus-obj))
 
+
+
    (assert (ejercicio-candidato
               (ejercicio ?ej)
               (nombre ?nom)
               (fase ?fase)
               (duracion ?dur)
-              (puntuacion ?score))))
+              (puntuacion ?score)))
+
+
+)
 
 (defrule FILTRADO::resumen-filtrado
    (declare (salience 5))
@@ -353,7 +792,7 @@
    (println "[FILTRADO] Catalogo depurado: " ?total " ejercicios aptos disponibles." crlf))
 
 ;;; =========================================================
-;;; MÓDULO 4: PLANIFICACION (Método constructivo: Proponer y Aplicar)
+;;; MÓDULO 5: PLANIFICACION (Método constructivo: Proponer y Aplicar)
 ;;; =========================================================
 
 (defmodule PLANIFICACION
@@ -369,7 +808,22 @@
               (dia-actual 1)
               (fase-actual "crear-sesion")
               (principales-asignados 0)
-              (complementarias-semana 0))))
+              (complementarias-semana 0)))
+)
+
+(defrule PLANIFICACION::R1-R2-dias-y-duracion
+   (declare (salience 60))
+   (object (is-a Usuario) (dias_disponibles ?disp))
+   ?pr <- (object (is-a Programa) 
+                  (num_dias_max ?mx&:(> ?mx 0))
+                  (duracion_sesion ?ds&~"") 
+                  (num_dias 0)
+                  (nivel_programa ?niv)
+            )
+   =>
+   (modify ?pr (num_dias (min ?mx ?disp)) (duracion_final (tope-total ?ds)))
+   (println "[ABSTRACCION] Programa generado -> Nivel: " ?niv " | Dias/semana: " (min ?mx ?disp) crlf)
+)
 
 ;; Paso 4.1: Crear la instancia Sesion del día actual y vincularla al Programa
 (defrule PLANIFICACION::crear-sesion-dia
@@ -384,7 +838,8 @@
       (duracion_total 0))
    (slot-insert$ ?prog se_compone_de (+ 1 (length$ $?sesiones)) ?s-id)
    (modify ?est (fase-actual "calentamiento")
-                (principales-asignados 0)))
+                (principales-asignados 0))
+)
 
 ;; Paso 4.2: Asignar Calentamiento (1 ejercicio de 10 min, priorizando variedad)
 (defrule PLANIFICACION::asignar-calentamiento
@@ -408,7 +863,8 @@
    (slot-insert$ ?ses tiene_calentamiento 1 ?ej)
    (send ?ses put-duracion_total (+ ?dur-act ?dur))
    (modify ?c1 (veces-usado (+ ?u1 1)) (ultimo-dia ?d))
-   (modify ?est (fase-actual "principal")))
+   (modify ?est (fase-actual "principal"))
+)
 
 ;; Paso 4.3: Asignar Ejercicios Principales (1 en inicial, 2 en mejora, 3 en mantenimiento;
 ;;           si el día llevará actividad complementaria, reserva 30 min extra para ella)
@@ -418,20 +874,16 @@
                                  (fase-actual "principal")
                                  (principales-asignados ?asig)
                                  (complementarias-semana ?comp-sem))
-   (perfil-abstracto (nivel ?niv) (duracion-max ?dmax))
-   (object (is-a Programa) (num_dias ?num-dias))
+   (object (is-a Programa)
+           (nivel_programa ?niv&~"")
+           (num_dias ?numd)
+           (duracion_sesion ?ds&~""))
    ?ses <- (object (is-a Sesion)
                    (dia ?d)
                    (duracion_total ?dur-act)
                    (tiene_principal $?ya-asig))
-   ;; Determinar si hoy toca actividad complementaria y cuál es el cupo de principales
-   (test (< ?asig
-            (if (eq ?niv "inicial") then 1
-             else (if (and (>= ?num-dias 4)
-                           (evenp ?d)
-                           (< ?comp-sem (if (eq ?niv "mejora") then 1 else 2)))
-                   then 1
-                   else (if (eq ?niv "mejora") then 2 else 3)))))
+   ;; Verificar cupo de ejercicios principales usando las funciones auxiliares
+   (test (< ?asig (cupo-principales ?niv (toca-complementaria ?niv ?numd ?d ?comp-sem ?ds))))
    ?c1 <- (ejercicio-candidato (ejercicio ?ej)
                                (fase "principal")
                                (duracion ?dur)
@@ -439,26 +891,13 @@
                                (veces-usado ?u1)
                                (ultimo-dia ?ud1))
    (test (not (member$ ?ej $?ya-asig)))
-   ;; Reservar 10 min de enfriamiento + 30 min extra si hoy toca complementaria
-   (test (<= (+ ?dur-act ?dur
-                (if (and (neq ?niv "inicial")
-                         (>= ?num-dias 4)
-                         (evenp ?d)
-                         (< ?comp-sem (if (eq ?niv "mejora") then 1 else 2)))
-                    then 40
-                    else 10))
-             ?dmax))
+   ;; Verificar que cabe en el tiempo de bloque principal (ajustado si hoy toca complementaria)
+   (test (cabe-principal ?dur-act ?dur ?niv ?numd ?d ?comp-sem ?ds))
+   ;; Elegir el candidato válido con mayor puntuación efectiva (penalizando repetición y uso ayer)
    (not (ejercicio-candidato
            (ejercicio ?ej2&:(not (member$ ?ej2 $?ya-asig)))
            (fase "principal")
-           (duracion ?dur2&:(<= (+ ?dur-act ?dur2
-                                   (if (and (neq ?niv "inicial")
-                                            (>= ?num-dias 4)
-                                            (evenp ?d)
-                                            (< ?comp-sem (if (eq ?niv "mejora") then 1 else 2)))
-                                       then 40
-                                       else 10))
-                                ?dmax))
+           (duracion ?dur2&:(cabe-principal ?dur-act ?dur2 ?niv ?numd ?d ?comp-sem ?ds))
            (puntuacion ?p2)
            (veces-usado ?u2)
            (ultimo-dia ?ud2&:(> (- ?p2 (* 5 ?u2) (if (= ?ud2 (- ?d 1)) then 25 else 0))
@@ -467,14 +906,16 @@
    (slot-insert$ ?ses tiene_principal (+ 1 (length$ $?ya-asig)) ?ej)
    (send ?ses put-duracion_total (+ ?dur-act ?dur))
    (modify ?c1 (veces-usado (+ ?u1 1)) (ultimo-dia ?d))
-   (modify ?est (principales-asignados (+ ?asig 1))))
+   (modify ?est (principales-asignados (+ ?asig 1)))
+)
 
 ;; Pasar a enfriamiento cuando se completa el bloque principal o no caben más ejercicios
 (defrule PLANIFICACION::cerrar-principal
    (declare (salience 20))
    ?est <- (estado-planificacion (fase-actual "principal"))
    =>
-   (modify ?est (fase-actual "enfriamiento")))
+   (modify ?est (fase-actual "enfriamiento"))
+)
 
 ;; Paso 4.4: Asignar Enfriamiento (1 ejercicio de 10 min)
 (defrule PLANIFICACION::asignar-enfriamiento
@@ -497,7 +938,8 @@
    (slot-insert$ ?ses tiene_enfriamiento 1 ?ej)
    (send ?ses put-duracion_total (+ ?dur-act ?dur))
    (modify ?c1 (veces-usado (+ ?u1 1)) (ultimo-dia ?d))
-   (modify ?est (fase-actual "complementaria")))
+   (modify ?est (fase-actual "complementaria"))
+)
 
 ;; Paso 4.5: Asignar Actividad Complementaria (en mejora/mantenimiento con >= 4 días)
 (defrule PLANIFICACION::asignar-complementaria
@@ -505,20 +947,23 @@
    ?est <- (estado-planificacion (dia-actual ?d)
                                  (fase-actual "complementaria")
                                  (complementarias-semana ?comp-sem))
-   (perfil-abstracto (nivel ?niv&~"inicial") (duracion-max ?dmax))
-   (object (is-a Programa) (num_dias ?num-dias&:(>= ?num-dias 4)))
-   (test (evenp ?d))
-   (test (< ?comp-sem (if (eq ?niv "mejora") then 1 else 2)))
-   ?ses <- (object (is-a Sesion) (dia ?d) (duracion_total ?dur-act))
+   (object (is-a Programa)
+           (nivel_programa ?niv&~"")
+           (num_dias ?numd)
+           (duracion_sesion ?ds&~""))
+   (test (toca-complementaria ?niv ?numd ?d ?comp-sem ?ds))
+   ?ses <- (object (is-a Sesion)
+                   (dia ?d)
+                   (duracion_total ?dur-act))
    ?c1 <- (ejercicio-candidato (ejercicio ?ej)
                                (fase "complementaria")
-                               (duracion ?dur&:(<= (+ ?dur-act ?dur) ?dmax))
+                               (duracion ?dur&:(<= (+ ?dur-act ?dur) (tope-total ?ds)))
                                (puntuacion ?p1)
                                (veces-usado ?u1)
                                (ultimo-dia ?ud1))
    (not (ejercicio-candidato
            (fase "complementaria")
-           (duracion ?dur2&:(<= (+ ?dur-act ?dur2) ?dmax))
+           (duracion ?dur2&:(<= (+ ?dur-act ?dur2) (tope-total ?ds)))
            (puntuacion ?p2)
            (veces-usado ?u2)
            (ultimo-dia ?ud2&:(> (- ?p2 (* 5 ?u2) (if (= ?ud2 (- ?d 1)) then 25 else 0))
@@ -529,7 +974,8 @@
    (modify ?c1 (veces-usado (+ ?u1 1)) (ultimo-dia ?d))
    (modify ?est (complementarias-semana (+ ?comp-sem 1))
                 (dia-actual (+ ?d 1))
-                (fase-actual "crear-sesion")))
+                (fase-actual "crear-sesion"))
+)
 
 ;; Avanzar al siguiente día si no corresponde actividad complementaria
 (defrule PLANIFICACION::avanzar-dia-sin-complementaria
@@ -537,7 +983,8 @@
    ?est <- (estado-planificacion (dia-actual ?d) (fase-actual "complementaria"))
    =>
    (modify ?est (dia-actual (+ ?d 1))
-                (fase-actual "crear-sesion")))
+                (fase-actual "crear-sesion"))
+)
 
 ;; Finalizar planificación cuando se han construido todos los días del programa
 (defrule PLANIFICACION::finalizar-planificacion
@@ -547,10 +994,11 @@
                                  (fase-actual ~"finalizado"))
    =>
    (modify ?est (fase-actual "finalizado"))
-   (println "[PLANIFICACION] Rutina semanal de " ?max-dias " dias ensamblada correctamente." crlf))
+   (println "[PLANIFICACION] Rutina semanal de " ?max-dias " dias ensamblada correctamente." crlf)
+)
 
 ;;; =========================================================
-;;; PASO 3: MÓDULO 5 - SALIDA (Presentación del plan semanal)
+;;; MÓDULO 5 - SALIDA (Presentación del plan semanal)
 ;;; =========================================================
 
 (deffunction MAIN::reemplazar-guiones (?texto)
@@ -559,7 +1007,8 @@
       (bind ?antes (if (> ?pos 1) then (sub-string 1 (- ?pos 1) ?str) else ""))
       (bind ?despues (if (< ?pos (str-length ?str)) then (sub-string (+ ?pos 1) (str-length ?str) ?str) else ""))
       (bind ?str (str-cat ?antes " " ?despues)))
-   ?str)
+   ?str
+)
 
 (deffunction MAIN::formatear-lista (?lista)
    (if (= (length$ ?lista) 0) then
@@ -572,7 +1021,8 @@
          then (bind ?res ?limpio)
               (bind ?primero FALSE)
          else (bind ?res (str-cat ?res ", " ?limpio))))
-   ?res)
+   ?res
+)
 
 (deffunction MAIN::imprimir-bloque (?lista-ejercicios ?etiqueta)
    (progn$ (?ej ?lista-ejercicios)
@@ -582,7 +1032,8 @@
       (bind ?mat (formatear-lista (send ?ej get-material)))
       (println "   " ?etiqueta ": " ?nom
                " (" ?dur " min | intensidad: " ?int
-               " | material: " ?mat ")")))
+               " | material: " ?mat ")"))
+)
 
 (defmodule SALIDA
    (import MAIN ?ALL))
@@ -591,8 +1042,6 @@
    (declare (salience 10))
    (object (is-a Usuario)
            (edad ?edad)
-           (nivel_forma ?nforma)
-           (escala_borg ?borg)
            (caidas_previas ?caidas)
            (padece_de $?conds))
    (object (is-a Programa)
@@ -600,12 +1049,15 @@
            (num_dias ?ndias)
            (tiene_objetivo $?objs)
            (se_compone_de $?sesiones))
+   (perfil-abstracto (nivel-forma ?nforma)
+                     (escala-borg ?borg)
+   )
    =>
    (println "===============================================================")
    (println "          PROGRAMA PERSONALIZADO DE ACTIVIDAD FISICA")
    (println "===============================================================")
    (println "PERFIL DEL PACIENTE:")
-   (println "  - Edad: " ?edad " anos | Forma declarada: " ?nforma " | Borg: " ?borg "/20")
+   (println "  - Edad: " ?edad " anos | Forma declarada: " ?nforma " | Esfuerzo percibido: " ?borg " ")
    (println "  - Caidas previas: " (if (eq ?caidas TRUE) then "Si" else "No"))
    (println "  - Condiciones clinicas activas: " (formatear-lista $?conds))
    (println crlf "PRESCRIPCION DEL PROGRAMA:")
@@ -623,7 +1075,48 @@
       (imprimir-bloque (send ?ses get-tiene_complementario) "[Complementario]")
       (imprimir-bloque (send ?ses get-tiene_enfriamiento)  "[Enfriamiento]  "))
 
+  
+)
+
+(defrule SALIDA::inicio-advertencia-general
+   (declare (salience 0))
+   =>
    (println crlf "===============================================================")
-   (println "  Recomendacion: Detenga la sesion si el esfuerzo percibido")
-   (println "  supera el nivel 14 en la escala de Borg o aparece mareo.")
-   (println "===============================================================" crlf))
+   (println "  Recomendaciones: ")
+)
+
+(defrule SALIDA::fin-advertencia-general
+   (declare (salience -5))
+   =>
+   (println "  Detenga la sesión si el esfuerzo percibido ")
+   (println "  es elevado o aparecen mareos o falta de aire. ")
+   (println crlf "===============================================================")
+)
+
+
+
+
+(defrule SALIDA::advertencia-ok-medico
+   (declare (salience 0))
+   (object (is-a Usuario)
+           (caidas_previas ?caidas)
+           (padece_de $?conds))
+   (perfil-abstracto (escala-borg ?borg))
+   (test ( or  (member$ [enfermedad_cardiovascular] ?conds)
+               (member$ [diabetes] ?conds)
+               (eq ?borg "esfuerzo_elevado")
+               (eq ?caidas TRUE) 
+         )
+   )
+   =>
+   (println "Requiere visto bueno médico antes de empezar.")
+)
+
+(defrule SALIDA::advertencia-ok-medico
+   (declare (salience 0))
+   (object (is-a Usuario)
+           (padece_de $?conds))
+   (test (member$ [diabetes] ?conds))
+   =>
+   (println "Controlar glucemia antes y después; llevar azúcar de acción rápida.")
+)
