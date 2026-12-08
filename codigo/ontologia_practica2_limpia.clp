@@ -181,7 +181,25 @@
     (slot esfuerzo_percibido
         (type INTEGER)
         (create-accessor read-write))
-    (slot nivel_forma_declarado
+    (slot dias_activos
+        (type INTEGER)
+        (create-accessor read-write))
+    (slot meses_activo
+        (type INTEGER)
+        (create-accessor read-write))
+    (slot peso
+        (type INTEGER)
+        (create-accessor read-write))
+    (slot altura
+        (type INTEGER)
+        (create-accessor read-write))
+    (slot inestabilidad_marcha
+        (type SYMBOL)
+        (create-accessor read-write))
+    (slot mareo_al_levantarse
+        (type SYMBOL)
+        (create-accessor read-write))
+    (multislot material_disponible
         (type STRING)
         (create-accessor read-write))
 )

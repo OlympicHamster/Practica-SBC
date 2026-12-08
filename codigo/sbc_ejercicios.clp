@@ -13,8 +13,11 @@
    (slot limitacion-respiratoria (type SYMBOL) (default FALSE))
    (slot riesgo-cardiometabolico (type SYMBOL) (default FALSE))
    (slot riesgo-caidas (type SYMBOL) (default FALSE))
+   (slot riesgo-caidas-alto (type SYMBOL) (default FALSE))
+   (slot mareo-postural (type SYMBOL) (default FALSE))
    (slot fragilidad-muscular (type SYMBOL) (default FALSE))
    (slot carga-patologica (type STRING) (default ""))
+   (slot categoria-peso (type STRING) (default ""))
    (multislot condiciones-activas(default (create$)))
 )
 
@@ -83,27 +86,63 @@
 (defrule PREGUNTAS::entrevistar-usuario
    (not (object (is-a Usuario)))
    =>
-   (bind ?edad (ask-int "1. Edad del usuario (65-110): " 65 110))
-   (bind ?forma (ask-question "2. Nivel de forma actual (inicial / mejora / mantenimiento): "
-                              inicial mejora mantenimiento))
-   (bind ?dias (ask-int "3. Dias disponibles a la semana (3-7): " 3 7))
+   ;; --- Datos personales ---
+   (println "--- DATOS PERSONALES ---")
+   (bind ?edad (ask-int "1. Edad (65-110): " 65 110))
 
-   (print crlf "4. Cuando camina a su ritmo normal durante 10 minutos, ¿cuánto esfuerzo siente?")
-   (println " 1 = ninguno, como estar sentado")
-   (println " 3 = muy suave, podría cantar")
-   (println " 5 = moderado, podría hablar con frases completas pero no cantar")
-   (println " 7 = intenso, solo podría decir frases cortas")
-   (println " 10 = máximo, no podría continuar")
-   (bind ?esfuerzo (ask-int "Elija un número del 1 al 10: " 1 10)) 
+   ;; --- Actividad fisica actual (se usa para inferir el nivel de forma, A4) ---
+   (println crlf "--- ACTIVIDAD FISICA ACTUAL ---")
+   (println "2. Cuantos dias a la semana hace al menos 20 minutos seguidos")
+   (println "   de actividad fisica (caminar a buen ritmo, nadar, bici, gimnasia...)?")
+   (bind ?dias-act (ask-int "   Dias (0-7): " 0 7))
+   (if (> ?dias-act 0)
+      then
+         (println "3. Cuantos meses lleva haciendolo de forma regular?")
+         (bind ?meses (ask-int "   Meses (0 si menos de un mes): " 0 600))
+      else
+         (bind ?meses 0))
 
-   (bind ?caidas (yes-or-no-p "5. Ha sufrido caidas en el ultimo año? (si/no): "))
+   (println crlf "4. Cuantos dias a la semana puede dedicar al programa?")
+   (bind ?dias (ask-int "   Dias (3-7): " 3 7))
 
-   (println crlf "6. Seleccione las patologias o limitaciones del usuario (introduzca el numero y pulse Enter):")
-   (println "   1. Diabetes                                       6. Problema respiratorio")
-   (println "   2. Enfermedad cardiovascular        7. Artrosis de rodilla")
-   (println "   3. Hipertension                                 8. Dolor lumbar")
-   (println "   4. Obesidad                                      9. Movilidad reducida")
-   (println "   5. Osteoporosis                                0. Finalizar seleccion")
+   ;; --- Esfuerzo percibido (escala 1-10, A2) ---
+   (println crlf "5. Cuando camina a su ritmo normal durante 10 minutos, cuanto esfuerzo siente?")
+   (println "    1 = ninguno, como estar sentado")
+   (println "    3 = muy suave, podria cantar")
+   (println "    5 = moderado, podria hablar con frases completas pero no cantar")
+   (println "    7 = intenso, solo podria decir frases cortas")
+   (println "   10 = maximo, no podria continuar")
+   (bind ?esfuerzo (ask-int "   Esfuerzo (1-10): " 1 10))
+
+      ;; --- Equilibrio y estabilidad (riesgo de caidas, A8, A13, A14) ---
+   (println crlf "--- EQUILIBRIO Y ESTABILIDAD ---")
+   (println "6. En el ultimo ano, ha acabado alguna vez en el suelo sin querer")
+   (println "   (por un tropiezo, un resbalon, un mareo...)?")
+   (bind ?caidas (yes-or-no-p "   (si/no): "))
+   (println "7. Cuando camina por casa o por la calle, siente que necesita agarrarse")
+   (println "   a muebles, paredes o a otra persona para ir seguro/a?")
+   (bind ?inestable (yes-or-no-p "   (si/no): "))
+   (println "8. Le pasa a menudo que se marea o se le nubla la vista")
+   (println "   al levantarse de la cama o de una silla?")
+   (bind ?mareo (yes-or-no-p "   (si/no): "))
+
+   ;; --- Peso y altura (IMC, A11) ---
+   (println crlf "--- PESO Y ALTURA ---")
+   (println "   Si no los sabe con seguridad, indique una estimacion.")
+   (bind ?peso (ask-int "9. Peso en kg (30-250): " 30 250))
+   (bind ?altura (ask-int "10. Altura en cm (120-220): " 120 220))
+
+   ;; --- Patologias y limitaciones ---
+   (println crlf "--- PATOLOGIAS Y LIMITACIONES ---")
+   (println "11. Introduzca el numero de cada patologia que tenga, una por linea.")
+   (println "   Cuando termine, introduzca 0.")
+   (println "")
+   (println "   1. Diabetes                     6. Problema respiratorio")
+   (println "   2. Enfermedad cardiovascular    7. Artrosis de rodilla")
+   (println "   3. Hipertension                 8. Dolor lumbar")
+   (println "   4. Obesidad                     9. Movilidad reducida")
+   (println "   5. Osteoporosis                 0. Terminar")
+   (println "")
 
    (bind ?condiciones (create$))
    (bind ?opcion (ask-int "   Opcion (0 para terminar): " 0 9))
@@ -124,12 +163,43 @@
          (println "   -> Anadida: " ?inst))
       (bind ?opcion (ask-int "   Otra opcion (0 para terminar): " 0 9)))
 
+   ;; --- Material disponible (poda por material, FILTRADO) ---
+   (println crlf "--- MATERIAL ---")
+   (println "12. Que material tiene o estaria dispuesto/a a conseguir?")
+   (println "    Introduzca un numero por linea. Cuando termine, introduzca 0.")
+   (println "    (Los ejercicios sin material o con una silla estan siempre disponibles.)")
+   (println "")
+   (println "   1. Banda elastica               3. Bicicleta estatica")
+   (println "   2. Pesas ligeras                4. Acceso a piscina")
+   (println "   0. Terminar")
+   (println "")
+   (bind ?material (create$ "ninguno" "silla"))
+   (bind ?opcion (ask-int "   Opcion (0 para terminar): " 0 4))
+   (while (<> ?opcion 0) do
+      (bind ?m
+         (switch ?opcion
+            (case 1 then "banda_elastica")
+            (case 2 then "pesas_ligeras")
+            (case 3 then "bicicleta")
+            (case 4 then "piscina")))
+      (if (not (member$ ?m ?material)) then
+         (bind ?material (create$ ?material ?m))
+         (println "   -> Anadido: " ?m))
+      (bind ?opcion (ask-int "   Otra opcion (0 para terminar): " 0 4)))
+
+
    (make-instance [usuario_actual] of Usuario
       (edad ?edad)
-      (nivel_forma_declarado (str-cat ?forma))
+      (dias_activos ?dias-act)
+      (meses_activo ?meses)
+      (peso ?peso)
+      (altura ?altura)
       (dias_disponibles ?dias)
       (esfuerzo_percibido ?esfuerzo)
       (caidas_previas ?caidas)
+      (inestabilidad_marcha ?inestable)
+      (mareo_al_levantarse ?mareo)
+      (material_disponible ?material)
       (padece_de ?condiciones))
 
    (println crlf "[OK] Perfil de usuario registrado correctamente." crlf)
@@ -276,25 +346,40 @@
    (modify ?p (carga-patologica "baja"))
 )
 
+
 ;;; A4. nivel_forma
+;;; Se infiere de la actividad que la persona hace realmente, no de una autoevaluacion.
+;;; Fuente: Guia de prescripcion de EF en pacientes con riesgo cardiovascular (tabla X, ACSM):
+;;;   - fase inicial: semanas 1 a 6; entrenar menos de 2 dias/semana no mejora la forma.
+;;;   - fase de mejora: de la semana 6 a los 6 meses.
+;;;   - fase de mantenimiento: a partir de los 6 meses, 4-5 sesiones/semana.
+;;; Un esfuerzo percibido elevado al caminar fuerza el nivel inicial (criterio conservador).
 (defrule ABSTRACCION::A4-nivel-forma-inicial
    (declare (salience 40))
-   ?u <- (object (is-a Usuario))
-   ?p <- (perfil-abstracto (nivel-forma "")
-                           (escala-borg ?nb&:(eq ?nb "esfuerzo_elevado"))
-         )
+   (object (is-a Usuario) (dias_activos ?d) (meses_activo ?m))
+   ?p <- (perfil-abstracto (nivel-forma "") (escala-borg ?nb&~""))
+   (test (or (eq ?nb "esfuerzo_elevado")
+             (< ?d 2)
+             (< ?m 2)))
    =>
    (modify ?p (nivel-forma "inicial"))
 )
 
-(defrule ABSTRACCION::A4-nivel-forma-general
+(defrule ABSTRACCION::A4-nivel-forma-mantenimiento
    (declare (salience 40))
-   ?u <- (object (is-a Usuario)
-                 (nivel_forma_declarado ?nf)
-         )
-   ?p <- (perfil-abstracto (nivel-forma "") (escala-borg ?nb&:(neq ?nb "esfuerzo_elevado")))
+   (object (is-a Usuario) (dias_activos ?d&:(>= ?d 4)) (meses_activo ?m&:(>= ?m 6)))
+   ?p <- (perfil-abstracto (nivel-forma "") (escala-borg ?nb&~""&~"esfuerzo_elevado"))
    =>
-   (modify ?p (nivel-forma ?nf))
+   (modify ?p (nivel-forma "mantenimiento"))
+)
+
+(defrule ABSTRACCION::A4-nivel-forma-mejora
+   (declare (salience 40))
+   (object (is-a Usuario) (dias_activos ?d&:(>= ?d 2)) (meses_activo ?m&:(>= ?m 2)))
+   ?p <- (perfil-abstracto (nivel-forma "") (escala-borg ?nb&~""&~"esfuerzo_elevado"))
+   (test (or (< ?d 4) (< ?m 6)))
+   =>
+   (modify ?p (nivel-forma "mejora"))
 )
 
 ;;; A5. limitacion_articular 
@@ -331,9 +416,11 @@
                            (grupo-edad ?ge)
                            (escala-borg ?nb&~"")
                            (limitacion-respiratoria ?lr)
+                           (categoria-peso ?cpz&~"")
                            (fragilidad-muscular FALSE))
    (test (or (eq ?ge "muy_avanzada")
              ?lr
+             (eq ?cpz "bajo_peso")
              (eq ?nb "esfuerzo_elevado")
              (and (eq ?ge "avanzada") (eq ?nf "inicial"))))
    =>
@@ -405,6 +492,78 @@
    (modify ?p (limitacion-respiratoria TRUE))
 )
 
+;;; A11. categoria_peso (a partir del IMC)
+;;; IMC = peso (kg) / altura (m)^2. Clasificacion del Consenso SEEDO 2000
+;;; (Guia de prescripcion de EF en pacientes con riesgo cardiovascular, tabla XII).
+(deffunction ABSTRACCION::calcular-imc (?peso ?altura-cm)
+   (/ ?peso (** (/ ?altura-cm 100) 2)))
+
+(deffunction ABSTRACCION::categoria-imc (?imc)
+   (if (< ?imc 18.5) then (return "bajo_peso"))
+   (if (< ?imc 25)   then (return "normopeso"))
+   (if (< ?imc 30)   then (return "sobrepeso"))
+   (if (< ?imc 35)   then (return "obesidad"))
+   "obesidad_severa")
+
+(defrule ABSTRACCION::A11-categoria-peso
+   (declare (salience 70))
+   (object (is-a Usuario) (peso ?kg) (altura ?cm))
+   ?p <- (perfil-abstracto (categoria-peso ""))
+   =>
+   (modify ?p (categoria-peso (categoria-imc (calcular-imc ?kg ?cm))))
+)
+
+;;; A12. obesidad detectada por IMC
+;;; La obesidad se define por un IMC >= 30, aunque el usuario no la haya declarado.
+;;; Se anade a padece_de para que A3, A6, A9 y el filtrado la tengan en cuenta.
+;;; Salience 60: antes de A3, A6 y A10 (50) y de A9 (10).
+(defrule ABSTRACCION::A12-obesidad-por-imc
+   (declare (salience 60))
+   (perfil-abstracto (categoria-peso "obesidad" | "obesidad_severa"))
+   ?u <- (object (is-a Usuario) (padece_de $?conds))
+   (test (not (member$ [obesidad] $?conds)))
+   =>
+   (modify-instance ?u (padece_de (create$ $?conds [obesidad])))
+)
+
+;;; A13. mareo_postural
+;;; Mareo o vision borrosa al levantarse: es el sintoma tipico de la hipotension
+;;; ortostatica. No se diagnostica; se trata como una limitacion que hay que
+;;; tener en cuenta (causa de caidas, cambios de postura lentos, vuelta a la calma).
+;;; Salience 50: antes de A8 (20), que la usa.
+(defrule ABSTRACCION::A13-mareo-postural
+   (declare (salience 50))
+   (object (is-a Usuario) (mareo_al_levantarse TRUE))
+   ?p <- (perfil-abstracto (mareo-postural FALSE))
+   =>
+   (modify ?p (mareo-postural TRUE))
+)
+
+;;; A14. riesgo_caidas_alto
+;;; El riesgo de caidas aumenta con el numero de factores (cribado STEADI).
+;;; Con 2 o mas factores se considera alto.
+(deffunction ABSTRACCION::b2i (?x) (if ?x then 1 else 0))
+
+(defrule ABSTRACCION::A14-riesgo-caidas-alto
+   (declare (salience 15))
+   (object (is-a Usuario)
+           (caidas_previas ?c)
+           (inestabilidad_marcha ?inm)
+           (padece_de $?conds))
+   ?p <- (perfil-abstracto (grupo-edad ?ge&~"")
+                           (mareo-postural ?mp)
+                           (riesgo-caidas-alto FALSE))
+   (test (>= (+ (b2i (eq ?c TRUE))
+                (b2i (eq ?inm TRUE))
+                (b2i ?mp)
+                (b2i (eq ?ge "muy_avanzada"))
+                (b2i (member$ [movilidad_reducida] $?conds))
+                (b2i (member$ [osteoporosis] $?conds)))
+             2))
+   =>
+   (modify ?p (riesgo-caidas-alto TRUE))
+)
+
 
 ;;; =========================================================
 ;;; MÓDULO 3: CLASIFICACIÓN HEURÍSTICA (CH) (Nivel, Intensidad y Objetivos)
@@ -436,8 +595,13 @@
                      (grupo-edad ?ge&~"")
                      (riesgo-cardiometabolico ?rc)
                      (riesgo-caidas ?rca)
-                     (limitacion-respiratoria ?lr))
+                     (riesgo-caidas-alto ?rcaa)
+                     (limitacion-respiratoria ?lr)
+                     (categoria-peso ?cpz))
    (test (or (eq ?cp "alta")
+             ?rcaa
+             (eq ?cpz "obesidad_severa")
+             (and (eq ?cpz "obesidad") (eq ?niv "inicial"))
              (eq ?eb "esfuerzo_elevado")
              (eq ?ge "muy_avanzada")
              (and ?lr (neq ?eb "esfuerzo_minimo"))
@@ -593,10 +757,12 @@
    (declare (salience 20))
    (not (objetivos-recortados))
    ?pr <- (object (is-a Programa) (tiene_objetivo $?objs))
-   (perfil-abstracto (nivel-forma ?niv&~"")
+     (perfil-abstracto (nivel-forma ?niv&~"")
                      (riesgo-cardiometabolico ?rcm)
+                     (categoria-peso ?cpz)
    )
    (test (and  (or   (eq ?rcm TRUE)
+                     (eq ?cpz "sobrepeso")
                      (neq ?niv "inicial")
                )
                (not (member$ [resistencia] $?objs))
@@ -734,6 +900,21 @@
    (import MAIN ?ALL)
    (export ?ALL))
 
+;; Material: un ejercicio esta disponible si todo el material que necesita
+;; lo tiene (o lo conseguiria) el usuario.
+(deffunction MAIN::material-ok (?necesario ?disponible)
+   (= (contar-coincidencias ?necesario ?disponible) (length$ ?necesario)))
+
+;; Regla informativa: registra los ejercicios descartados por falta de material
+(defrule FILTRADO::notificar-material-no-disponible
+   (declare (salience 30))
+   (object (is-a Usuario) (material_disponible $?disp))
+   (object (is-a Ejercicio) (nombre ?nom) (material $?nec))
+   (test (not (material-ok ?nec ?disp)))
+   =>
+   (println "[FILTRADO] Excluido '" ?nom "' por material no disponible.")
+)
+
 ;; Regla informativa: registra los ejercicios descartados por contraindicación médica
 (defrule FILTRADO::notificar-contraindicacion
    (declare (salience 30))
@@ -749,7 +930,7 @@
 ;; Proponer y puntuar ejercicios seguros y compatibles con el nivel
 (defrule FILTRADO::seleccionar-y-puntuar-candidatos
    (declare (salience 20))
-   (object (is-a Usuario))
+   (object (is-a Usuario) (material_disponible $?disp))
    (perfil-abstracto (condiciones-activas $?conds))
    (object  (is-a Programa)
             (nivel_programa ?niv&~"")
@@ -764,7 +945,8 @@
                   (nivel_minimo ?nmin)
                   (contraindicado_para $?contra)
                   (recomendado_para $?recom)
-                  (trabaja_objetivo $?objs-ej))
+                  (trabaja_objetivo $?objs-ej)
+                  (material $?mat))
 
    ;; 1. Poda por seguridad médica
    (test (= (contar-coincidencias $?contra $?conds) 0))
@@ -779,13 +961,15 @@
    )
    ;; 3. Poda por nivel mínimo exigido
    (test (<= (ord-nivel ?nmin) (ord-nivel ?niv)))
+
+   ;; 4. Poda por material disponible
+   (test (material-ok ?mat ?disp))
    (not (ejercicio-candidato (ejercicio ?ej)))
    =>
    ;; Evaluación heurística de afinidad terapéutica
    (bind ?bonus-cond (* 15 (contar-coincidencias $?recom $?conds)))
    (bind ?bonus-obj (* 10 (contar-coincidencias $?objs-ej $?objs-prog)))
    (bind ?score (+ 10 ?bonus-cond ?bonus-obj))
-
 
 
    (assert (ejercicio-candidato
@@ -1107,8 +1291,6 @@
 )
 
 
-
-
 (defrule SALIDA::advertencia-ok-medico
    (declare (salience 0))
    (object (is-a Usuario)
@@ -1124,6 +1306,15 @@
    =>
    (println "Requiere visto bueno médico antes de empezar.")
 )
+
+(defrule SALIDA::advertencia-mareos
+   (declare (salience 0))
+   (perfil-abstracto (mareo-postural TRUE))
+   =>
+   (println "Levantese en dos tiempos (sentado unos segundos antes de ponerse de pie),")
+   (println "no omita nunca la vuelta a la calma y beba agua durante la sesion.")
+)
+
 
 (defrule SALIDA::advertencia-glucemia
    (declare (salience 0))
