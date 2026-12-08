@@ -435,9 +435,11 @@
    (declare (salience 20))
    ?u <- (object  (is-a Usuario)
                   (caidas_previas ?c)
+                  (inestabilidad_marcha ?inm)
                   (padece_de $?conds)
          )
    ?p <- (perfil-abstracto (condiciones-activas $?conds)
+                           (mareo-postural ?mp)
                            (grupo-edad ?ge)
                            (fragilidad-muscular ?fm)
                            (limitacion-articular ?la)
@@ -445,6 +447,8 @@
                            (riesgo-caidas FALSE)
          )
    (test (or (eq ?c TRUE)
+             (eq ?inm TRUE)
+             ?mp
              (eq ?ge "muy_avanzada")
              (member$ [movilidad_reducida] $?conds)
              (member$ [osteoporosis] $?conds)
@@ -457,6 +461,7 @@
       (riesgo-caidas TRUE)
    )
 )
+
 ;;;A9-condiciones-activas
 (defrule ABSTRACCION::A9-condiciones-activas
    (declare (salience 10))
