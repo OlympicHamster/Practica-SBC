@@ -843,12 +843,12 @@
    (switch ?i (case "baja" then 1) (case "moderada" then 2) (default 3)))
 
 (deffunction MAIN::tope-total (?ds)
-   (switch ?ds (case "corta" then 35) (case "media" then 65) (case "larga" then 80) (default 65)))
+   (switch ?ds (case "corta" then 35) (case "media" then 65) (case "larga" then 90) (default 65)))
 
 (deffunction MAIN::tope-central (?ds) (- (tope-total ?ds) 20))
 
 (deffunction MAIN::tope-principal (?ds)
-   (switch ?ds (case "corta" then 15) (case "media" then 25) (case "larga" then 35) (default 25)))
+   (switch ?ds (case "corta" then 15) (case "media" then 25) (case "larga" then 45) (default 25)))
 
 (deffunction MAIN::max-complementarias (?niv)
    (switch ?niv (case "mejora" then 1) (case "mantenimiento" then 2) (default 0)))
@@ -1221,15 +1221,59 @@
    ?res
 )
 
-(deffunction MAIN::imprimir-bloque (?lista-ejercicios ?etiqueta)
+;;; ---------------------------------------------------------
+;;; REFINAMIENTO: dosis y esfuerzo objetivo de cada ejercicio
+;;; ---------------------------------------------------------
+
+;;; Dosis segun el tipo de ejercicio, la fase y el nivel del programa.
+;;; Fuerza y equilibrio: SEGG (8-15 repeticiones, 2 series) y EFS (empezar con
+;;; 1 serie de 12-15 repeticiones y progresar). Estiramientos: SEGG (mantener
+;;; 10-30 s, repetir 3-5 veces). Aerobico en nivel inicial: RCV (forma
+;;; discontinua, con pausas, si la capacidad es baja).
+(deffunction MAIN::dosis-ejercicio (?ej ?niv)
+   (bind ?fase (send ?ej get-fase))
+   (bind ?cl (class ?ej))
+   (if (eq ?fase "calentamiento") then (return "movimientos suaves y continuos"))
+   (if (eq ?fase "complementaria") then (return "a ritmo comodo, sin forzar"))
+   (if (eq ?cl EjercicioFuerza) then
+      (return (switch ?niv
+                 (case "inicial" then "1 serie de 10-15 repeticiones")
+                 (case "mejora"  then "2 series de 10-12 repeticiones")
+                 (default             "2-3 series de 8-12 repeticiones"))))
+   (if (eq ?cl EjercicioEquilibrio) then
+      (return (switch ?niv
+                 (case "inicial" then "2 series de 8 repeticiones por lado")
+                 (case "mejora"  then "2 series de 10-12 repeticiones por lado")
+                 (default             "2 series de 12-15 repeticiones por lado"))))
+   (if (eq ?cl EjercicioFlexibilidad) then
+      (if (or (str-index "Respiraci" (send ?ej get-nombre))
+              (str-index "Relajaci" (send ?ej get-nombre)))
+         then (return "a ritmo lento, respirando profundamente")
+         else (return "mantener cada posicion 10-30 s, repetir 3-5 veces")))
+   (if (eq ?fase "enfriamiento") then (return "bajando el ritmo poco a poco"))
+   (if (eq ?niv "inicial")
+      then "en tramos de 5 min con pausas si lo necesita"
+      else "de forma continua"))
+
+;;; Esfuerzo objetivo en la misma escala 1-10 de la pregunta 5
+;;; (3 = muy suave, 5 = moderado). Se toma la intensidad menor entre la del
+;;; ejercicio y la maxima del programa. En nivel inicial se baja un punto
+;;; (RCV: empezar un 10 % por debajo del minimo de la prescripcion).
+(deffunction MAIN::esfuerzo-objetivo (?ej ?niv ?imax)
+   (bind ?fase (send ?ej get-fase))
+   (if (or (eq ?fase "calentamiento") (eq ?fase "enfriamiento")) then (return "2-3"))
+   (bind ?i (min (ord-intensidad (send ?ej get-intensidad)) (ord-intensidad ?imax)))
+   (if (eq ?niv "inicial")
+      then (if (= ?i 1) then "3" else "4-5")
+      else (if (= ?i 1) then "3-4" else "5-6")))
+
+(deffunction MAIN::imprimir-bloque (?lista-ejercicios ?etiqueta ?niv ?imax)
    (progn$ (?ej ?lista-ejercicios)
-      (bind ?nom (send ?ej get-nombre))
-      (bind ?dur (send ?ej get-duracion_min))
-      (bind ?int (send ?ej get-intensidad))
-      (bind ?mat (formatear-lista (send ?ej get-material)))
-      (println "   " ?etiqueta ": " ?nom
-               " (" ?dur " min | intensidad: " ?int
-               " | material: " ?mat ")"))
+      (println "   " ?etiqueta ": " (send ?ej get-nombre))
+      (println "                     " (send ?ej get-duracion_min) " min | "
+               (dosis-ejercicio ?ej ?niv)
+               " | esfuerzo " (esfuerzo-objetivo ?ej ?niv ?imax) "/10"
+               " | material: " (formatear-lista (send ?ej get-material))))
 )
 
 (defmodule SALIDA
@@ -1242,7 +1286,8 @@
            (caidas_previas ?caidas)
            (padece_de $?conds))
    (object (is-a Programa)
-           (nivel_programa ?nprog)
+            (nivel_programa ?nprog)
+           (intensidad_maxima ?imax)
            (num_dias ?ndias)
            (tiene_objetivo $?objs)
            (se_compone_de $?sesiones))
@@ -1254,25 +1299,25 @@
    (println "          PROGRAMA PERSONALIZADO DE ACTIVIDAD FISICA")
    (println "===============================================================")
    (println "PERFIL DEL PACIENTE:")
-   (println "  - Edad: " ?edad " anos | Forma declarada: " ?nforma " | Esfuerzo percibido: " ?borg " ")
+   (println "  - Edad: " ?edad " anos | Nivel de forma: " ?nforma " | Esfuerzo percibido: " ?borg " ")
    (println "  - Caidas previas: " (if (eq ?caidas TRUE) then "Si" else "No"))
    (println "  - Condiciones clinicas activas: " (formatear-lista $?conds))
    (println crlf "PRESCRIPCION DEL PROGRAMA:")
    (println "  - Nivel asignado: " (upcase ?nprog))
    (println "  - Frecuencia: " ?ndias " dias/semana")
    (println "  - Objetivos terapeuticos: " (formatear-lista $?objs))
+   (println "  - Esfuerzo: escala 1-10 (3 = muy suave, podria cantar;")
+   (println "    5 = moderado, podria hablar pero no cantar)")
    (println "---------------------------------------------------------------")
 
    (progn$ (?ses $?sesiones)
       (bind ?dia (send ?ses get-dia))
       (bind ?dtot (send ?ses get-duracion_total))
       (println crlf "DIA " ?dia " (Duracion total: " ?dtot " minutos)")
-      (imprimir-bloque (send ?ses get-tiene_calentamiento) "[Calentamiento] ")
-      (imprimir-bloque (send ?ses get-tiene_principal)     "[Principal]     ")
-      (imprimir-bloque (send ?ses get-tiene_complementario) "[Complementario]")
-      (imprimir-bloque (send ?ses get-tiene_enfriamiento)  "[Enfriamiento]  "))
-
-  
+      (imprimir-bloque (send ?ses get-tiene_calentamiento)  "[Calentamiento] " ?nprog ?imax)
+      (imprimir-bloque (send ?ses get-tiene_principal)      "[Principal]     " ?nprog ?imax)
+      (imprimir-bloque (send ?ses get-tiene_complementario) "[Complementario]" ?nprog ?imax)
+      (imprimir-bloque (send ?ses get-tiene_enfriamiento)   "[Enfriamiento]  " ?nprog ?imax))
 )
 
 (defrule SALIDA::inicio-advertencia-general
