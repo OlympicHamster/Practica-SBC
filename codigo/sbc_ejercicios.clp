@@ -10,6 +10,7 @@
    (slot escala-borg (type STRING) (default ""))
    (slot nivel-forma (type STRING) (default ""))
    (slot limitacion-articular (type SYMBOL) (default FALSE))
+   (slot limitacion-respiratoria (type SYMBOL) (default FALSE))
    (slot riesgo-cardiometabolico (type SYMBOL) (default FALSE))
    (slot riesgo-caidas (type SYMBOL) (default FALSE))
    (slot fragilidad-muscular (type SYMBOL) (default FALSE))
@@ -326,21 +327,23 @@
 ;;; A7. fragilidad_muscular 
 (defrule ABSTRACCION::A7-fragilidad-muscular
    (declare (salience 30))
-   (object (is-a Usuario)
-           (padece_de $?conds))
    ?p <- (perfil-abstracto (nivel-forma ?nf&~"")
                            (grupo-edad ?ge)
                            (escala-borg ?nb&~"")
+                           (limitacion-respiratoria ?lr)
                            (fragilidad-muscular FALSE))
    (test (or (eq ?ge "muy_avanzada")
-             (member$ [problema_respiratorio] $?conds)
+             ?lr
              (eq ?nb "esfuerzo_elevado")
              (and (eq ?ge "avanzada") (eq ?nf "inicial"))))
    =>
    (modify ?p (fragilidad-muscular TRUE))
 )
 
-;;; A8. riesgo_caidas 
+;;; A8. riesgo_caidas
+;;; Riesgo de caer o de sufrir consecuencias graves al caer.
+;;; La osteoporosis no aumenta la probabilidad de caída, pero sí el riesgo
+;;; de fractura, por lo que se aplican las mismas precauciones (criterio conservador).
 (defrule ABSTRACCION::A8-riesgo-caidas
    (declare (salience 20))
    ?u <- (object  (is-a Usuario)
@@ -357,6 +360,7 @@
    (test (or (eq ?c TRUE)
              (eq ?ge "muy_avanzada")
              (member$ [movilidad_reducida] $?conds)
+             (member$ [osteoporosis] $?conds)
              (and ?fm ?la)
              (and (eq ?nb "esfuerzo_elevado") (neq ?ge "avanzada_ligera")))
          )
@@ -366,7 +370,6 @@
       (riesgo-caidas TRUE)
    )
 )
-
 ;;;A9-condiciones-activas
 (defrule ABSTRACCION::A9-condiciones-activas
    (declare (salience 10))
@@ -389,9 +392,18 @@
    (modify ?p (condiciones-activas (create$ $?conds [riesgo_caidas])))
 )
 
-
-
-
+;;; A10. limitacion_respiratoria
+;;; Se activa si el usuario padece alguna enfermedad respiratoria.
+;;; Para añadir nuevas (p. ej. [epoc]), basta con incluirlas en este test.
+;;; Salience 50: debe dispararse antes que A7 (salience 30), que depende de ella.
+(defrule ABSTRACCION::A10-limitacion-respiratoria
+   (declare (salience 50))
+   (object (is-a Usuario) (padece_de $?conds))
+   (test (member$ [problema_respiratorio] $?conds))
+   ?p <- (perfil-abstracto (limitacion-respiratoria FALSE))
+   =>
+   (modify ?p (limitacion-respiratoria TRUE))
+)
 
 
 ;;; =========================================================
@@ -424,18 +436,17 @@
                      (grupo-edad ?ge&~"")
                      (riesgo-cardiometabolico ?rc)
                      (riesgo-caidas ?rca)
-                     (condiciones-activas $?conds))
+                     (limitacion-respiratoria ?lr))
    (test (or (eq ?cp "alta")
              (eq ?eb "esfuerzo_elevado")
              (eq ?ge "muy_avanzada")
-             (and (member$ [problema_respiratorio] $?conds) (neq ?eb "esfuerzo_minimo"))
+             (and ?lr (neq ?eb "esfuerzo_minimo"))
              (and (eq ?cp "media") ?rc (eq ?eb "esfuerzo_moderado"))
              (and (eq ?niv "inicial") (or (neq ?eb "esfuerzo_minimo") (neq ?cp "baja") ?rca))))
    =>
    (modify-instance [programa]
       (intensidad_maxima "baja"))
 )
-
 
 (defrule CH::CH2-intensidad-maxima-moderada
    (declare (salience 40))
@@ -447,7 +458,6 @@
 )
 
 ;;;CH3. duracion_sesion
-
 (defrule CH::CH3-duracion-sesion-corta
    (declare (salience 50))
    (object (is-a Programa)
@@ -456,11 +466,11 @@
    (perfil-abstracto (carga-patologica ?cp&~"")
                      (escala-borg ?eb&~"")
                      (grupo-edad ?ge&~"")
-                     (condiciones-activas $?conds))
+                     (limitacion-respiratoria ?lr))
    (test (or (eq ?cp "alta")
              (eq ?eb "esfuerzo_elevado")
              (eq ?ge "muy_avanzada")
-             (and (member$ [problema_respiratorio] $?conds) (neq ?eb "esfuerzo_minimo"))))
+             (and ?lr (neq ?eb "esfuerzo_minimo"))))
    =>
    (modify-instance [programa] (duracion_sesion "corta"))
 )
@@ -558,7 +568,7 @@
    )
 )
 
-;;; CH5. objetivos
+;;; CH5. Objetivos
 
 (defrule CH::CH5-objetivo-fortalecimiento-muscular
    (declare (salience 30))
@@ -573,13 +583,8 @@
    (declare (salience 40))
    (not (objetivos-recortados))
    ?pr <- (object (is-a Programa) (tiene_objetivo $?objs))
-   (perfil-abstracto (riesgo-caidas ?rca)
-                     (condiciones-activas $?conds)
-   )
-   (test (and  (or   (member$ [osteoporosis] $?conds) (eq ?rca TRUE))
-               (not (member$ [equilibrio] $?objs))
-         )
-   )
+   (perfil-abstracto (riesgo-caidas TRUE))
+   (test (not (member$ [equilibrio] $?objs)))
    =>
    (modify-instance ?pr (tiene_objetivo (create$ ?objs [equilibrio])))
 )
