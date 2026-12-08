@@ -224,16 +224,17 @@
 ;;; 0-1 -> baja | 2-3 -> media | >=4 -> alta
 (deffunction puntos-patologia (?p)
    (switch ?p
-      (case enfermedad_cardiovascular then 3)
-      (case diabetes                  then 2)
-      (case problema_respiratorio     then 2)
-      (case movilidad_reducida        then 2)
-      (case hipertension              then 1)
-      (case obesidad                  then 1)
-      (case osteoporosis              then 1)
-      (case artrosis_rodilla          then 1)
-      (case dolor_lumbar              then 1)
-      (default 0))
+      (case [enfermedad_cardiovascular] then 3)
+      (case [diabetes]                  then 2)
+      (case [problema_respiratorio]     then 2)
+      (case [movilidad_reducida]        then 2)
+      (case [hipertension]              then 1)
+      (case [obesidad]                  then 1)
+      (case [osteoporosis]              then 1)
+      (case [artrosis_rodilla]          then 1)
+      (case [dolor_lumbar]              then 1)
+      (default 0)
+   )
 )
 
 (deffunction suma-puntos ($?lista)
@@ -355,7 +356,7 @@
          )
    (test (or (eq ?c TRUE)
              (eq ?ge "muy_avanzada")
-             (member$ [mobilidad_reducida] $?conds)
+             (member$ [movilidad_reducida] $?conds)
              (and ?fm ?la)
              (and (eq ?nb "esfuerzo_elevado") (neq ?ge "avanzada_ligera")))
          )
@@ -383,9 +384,9 @@
 (defrule ABSTRACCION::A9-condiciones-activas-riesgo-caidas
    (declare (salience 10))
    ?p <- (perfil-abstracto (condiciones-activas $?conds) (riesgo-caidas TRUE))
-   (test (not (member$ [equilibrio] $?conds)))
+   (test (not (member$ [riesgo_caidas] $?conds)))
    =>
-   (modify ?p (condiciones-activas (create$ $?conds [equilibrio])))
+   (modify ?p (condiciones-activas (create$ $?conds [riesgo_caidas])))
 )
 
 
@@ -561,14 +562,16 @@
 
 (defrule CH::CH5-objetivo-fortalecimiento-muscular
    (declare (salience 30))
+   (not (objetivos-recortados))
    ?pr <- (object (is-a Programa) (tiene_objetivo $?objs))
-   (test (not (member$ [fortalecimiento-muscular] $?objs)))
+   (test (not (member$ [fortalecimiento_muscular] $?objs)))
    =>
-   (modify-instance ?pr (tiene_objetivo (create$ ?objs [fortalecimiento-muscular])))
+   (modify-instance ?pr (tiene_objetivo (create$ ?objs [fortalecimiento_muscular])))
 )
 
 (defrule CH::CH5-objetivo-equilibrio-prevencion
    (declare (salience 40))
+   (not (objetivos-recortados))
    ?pr <- (object (is-a Programa) (tiene_objetivo $?objs))
    (perfil-abstracto (riesgo-caidas ?rca)
                      (condiciones-activas $?conds)
@@ -583,6 +586,7 @@
 
 (defrule CH::CH5-objetivo-resistencia
    (declare (salience 20))
+   (not (objetivos-recortados))
    ?pr <- (object (is-a Programa) (tiene_objetivo $?objs))
    (perfil-abstracto (nivel-forma ?niv&~"")
                      (riesgo-cardiometabolico ?rcm)
@@ -599,6 +603,7 @@
 
 (defrule CH::CH5-objetivo-equilibrio-mantenimiento
    (declare (salience 10))
+   (not (objetivos-recortados))
    ?pr <- (object (is-a Programa) (tiene_objetivo $?objs))
    (perfil-abstracto (nivel-forma ?niv&~""))
    (test (and (eq ?niv "mantenimiento")
@@ -612,6 +617,7 @@
 
 (defrule CH::CH5-objetivo-flexibilidad
    (declare (salience 0))
+   (not (objetivos-recortados))
    ?pr <- (object (is-a Programa) (tiene_objetivo $?objs))
    (perfil-abstracto (limitacion-articular ?la)
                      (grupo-edad ?ge&~"")
@@ -638,6 +644,7 @@
               (> (length$ $?objs) 2)))
    =>
    (modify-instance ?pr (tiene_objetivo (subseq$ $?objs 1 2)))
+   (assert (objetivos-recortados))
 )
 
 (defrule CH::CH5-recortar-objetivos-general
@@ -646,6 +653,7 @@
    (test (> (length$ $?objs) 3))
    =>
    (modify-instance ?pr (tiene_objetivo (subseq$ $?objs 1 3)))
+      (assert (objetivos-recortados))
 )
 
 
@@ -758,7 +766,7 @@
 
    ;; 2. Poda por intensidad máxima permitida
    (test (and   (<= (ord-intensidad ?int) (ord-intensidad ?imax))
-               (or   (not (member$ [riesgo-caidas] $?conds))
+               (or   (not (member$ [riesgo_caidas] $?conds))
                      (not (member$ [equilibrio] $?objs-ej))
                      (eq ?int "baja")
                )
@@ -821,7 +829,7 @@
                   (nivel_programa ?niv)
             )
    =>
-   (modify ?pr (num_dias (min ?mx ?disp)) (duracion_final (tope-total ?ds)))
+   (modify-instance ?pr (num_dias (min ?mx ?disp)))
    (println "[ABSTRACCION] Programa generado -> Nivel: " ?niv " | Dias/semana: " (min ?mx ?disp) crlf)
 )
 
@@ -1079,7 +1087,7 @@
 )
 
 (defrule SALIDA::inicio-advertencia-general
-   (declare (salience 0))
+   (declare (salience 5))
    =>
    (println crlf "===============================================================")
    (println "  Recomendaciones: ")
@@ -1112,7 +1120,7 @@
    (println "Requiere visto bueno médico antes de empezar.")
 )
 
-(defrule SALIDA::advertencia-ok-medico
+(defrule SALIDA::advertencia-glucemia
    (declare (salience 0))
    (object (is-a Usuario)
            (padece_de $?conds))
