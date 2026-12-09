@@ -69,14 +69,8 @@
     (pattern-match reactive)
 )
 
-(defclass Thing
-    (is-a USER)
-    (role concrete)
-    (pattern-match reactive)
-)
-
 (defclass Objetivo
-    (is-a Thing)
+    (is-a USER)
     (role concrete)
     (pattern-match reactive)
 )

@@ -907,6 +907,26 @@
 
 ;; Material: un ejercicio esta disponible si todo el material que necesita
 ;; lo tiene (o lo conseguiria) el usuario.
+;;; Cobertura de objetivos: objetivos del programa que ya trabaja algun
+;;; ejercicio principal o complementario de las sesiones creadas.
+(deffunction MAIN::objetivos-cubiertos ()
+   (bind ?res (create$))
+   (do-for-all-instances ((?s Sesion)) TRUE
+      (progn$ (?e (create$ (send ?s get-tiene_principal) (send ?s get-tiene_complementario)))
+         (bind ?res (create$ ?res (send ?e get-trabaja_objetivo)))))
+   ?res)
+
+;;; +100 si el ejercicio trabaja un objetivo del programa que aun no se ha
+;;; trabajado en la semana. Garantiza que cada objetivo aparece al menos una vez
+;;; (si queda algun ejercicio apto para el); una vez cubiertos, decide la puntuacion normal.
+(deffunction MAIN::bono-cobertura (?ej)
+   (bind ?cub (objetivos-cubiertos))
+   (progn$ (?o (send [programa] get-tiene_objetivo))
+      (if (and (not (member$ ?o ?cub))
+               (member$ ?o (send ?ej get-trabaja_objetivo)))
+         then (return 100)))
+   0)
+
 (deffunction MAIN::material-ok (?necesario ?disponible)
    (= (contar-coincidencias ?necesario ?disponible) (length$ ?necesario)))
 
@@ -1024,7 +1044,8 @@
             )
    =>
    (modify-instance ?pr (num_dias (min ?mx ?disp)))
-   (println "[ABSTRACCION] Programa generado -> Nivel: " ?niv " | Dias/semana: " (min ?mx ?disp) crlf)
+   (println "[PLANIFICACION] Programa generado -> Nivel: " ?niv " | Dias/semana: " (min ?mx ?disp)
+            " (maximo " ?mx ", disponibles " ?disp ")" crlf)
 )
 
 ;; Paso 4.1: Crear la instancia Sesion del día actual y vincularla al Programa
@@ -1095,15 +1116,16 @@
    (test (not (member$ ?ej $?ya-asig)))
    ;; Verificar que cabe en el tiempo de bloque principal (ajustado si hoy toca complementaria)
    (test (cabe-principal ?dur-act ?dur ?niv ?numd ?d ?comp-sem ?ds))
-   ;; Elegir el candidato válido con mayor puntuación efectiva (penalizando repetición y uso ayer)
+   ;; Elegir el candidato válido con mayor puntuación efectiva (penalizando repetición y uso ayer,
+;; y priorizando los que trabajan un objetivo del programa aún no cubierto en la semana)
    (not (ejercicio-candidato
            (ejercicio ?ej2&:(not (member$ ?ej2 $?ya-asig)))
            (fase "principal")
            (duracion ?dur2&:(cabe-principal ?dur-act ?dur2 ?niv ?numd ?d ?comp-sem ?ds))
            (puntuacion ?p2)
            (veces-usado ?u2)
-           (ultimo-dia ?ud2&:(> (- ?p2 (* 5 ?u2) (if (= ?ud2 (- ?d 1)) then 25 else 0))
-                                (- ?p1 (* 5 ?u1) (if (= ?ud1 (- ?d 1)) then 25 else 0))))))
+           (ultimo-dia ?ud2&:(> (+ (- ?p2 (* 5 ?u2) (if (= ?ud2 (- ?d 1)) then 25 else 0)) (bono-cobertura ?ej2))
+                                (+ (- ?p1 (* 5 ?u1) (if (= ?ud1 (- ?d 1)) then 25 else 0)) (bono-cobertura ?ej))))))
    =>
    (slot-insert$ ?ses tiene_principal (+ 1 (length$ $?ya-asig)) ?ej)
    (send ?ses put-duracion_total (+ ?dur-act ?dur))
@@ -1247,9 +1269,9 @@
                  (default             "2-3 series de 8-12 repeticiones"))))
    (if (eq ?cl EjercicioEquilibrio) then
       (return (switch ?niv
-                 (case "inicial" then "2 series de 8 repeticiones por lado")
-                 (case "mejora"  then "2 series de 10-12 repeticiones por lado")
-                 (default             "2 series de 12-15 repeticiones por lado"))))
+                 (case "inicial" then "2 series de 8 repeticiones (por lado si es a una pierna)")
+                 (case "mejora"  then "2 series de 10-12 repeticiones (por lado si es a una pierna)")
+                 (default             "2 series de 12-15 repeticiones (por lado si es a una pierna)"))))
    (if (eq ?cl EjercicioFlexibilidad) then
       (if (or (str-index "Respiraci" (send ?ej get-nombre))
               (str-index "Relajaci" (send ?ej get-nombre)))
@@ -1272,13 +1294,49 @@
       then (if (= ?i 1) then "3" else "4-5")
       else (if (= ?i 1) then "3-4" else "5-6")))
 
-(deffunction MAIN::imprimir-bloque (?lista-ejercicios ?etiqueta ?niv ?imax)
+;;; Texto legible de las categorias internas del perfil abstracto.
+(deffunction MAIN::texto-categoria (?c)
+   (switch ?c
+      (case "esfuerzo_minimo"   then "minimo (1-3)")
+      (case "esfuerzo_moderado" then "moderado (4-6)")
+      (case "esfuerzo_elevado"  then "elevado (7-10)")
+      (case "avanzada_ligera"   then "65-74 anos")
+      (case "avanzada"          then "75-84 anos")
+      (case "muy_avanzada"      then "85 anos o mas")
+      (case "bajo_peso"         then "bajo peso")
+      (case "obesidad_severa"   then "obesidad severa")
+      (default (reemplazar-guiones ?c))))
+
+;;; Elementos de ?lista que tambien estan en ?ref (para explicar la eleccion).
+(deffunction MAIN::interseccion (?lista ?ref)
+   (bind ?res (create$))
+   (progn$ (?x ?lista)
+      (if (member$ ?x ?ref) then (bind ?res (create$ ?res ?x))))
+   ?res)
+
+;;; Por que se ha elegido un ejercicio: objetivos del programa que trabaja
+;;; y condiciones del usuario para las que esta recomendado.
+(deffunction MAIN::motivo-ejercicio (?ej ?objs ?conds)
+   (bind ?o (interseccion (send ?ej get-trabaja_objetivo) ?objs))
+   (bind ?r (interseccion (send ?ej get-recomendado_para) ?conds))
+   (bind ?txt "")
+   (if (> (length$ ?o) 0) then (bind ?txt (str-cat "trabaja " (formatear-lista ?o))))
+   (if (> (length$ ?r) 0) then
+      (bind ?txt (str-cat ?txt (if (> (length$ ?o) 0) then "; " else "")
+                          "recomendado para " (formatear-lista ?r))))
+   ?txt)
+
+(deffunction MAIN::imprimir-bloque (?lista-ejercicios ?etiqueta ?niv ?imax ?objs ?conds)
    (progn$ (?ej ?lista-ejercicios)
       (println "   " ?etiqueta ": " (send ?ej get-nombre))
       (println "                     " (send ?ej get-duracion_min) " min | "
                (dosis-ejercicio ?ej ?niv)
                " | esfuerzo " (esfuerzo-objetivo ?ej ?niv ?imax) "/10"
-               " | material: " (formatear-lista (send ?ej get-material))))
+               " | material: " (formatear-lista (send ?ej get-material)))
+      (bind ?m (motivo-ejercicio ?ej ?objs ?conds))
+      (if (and (neq ?m "")
+               (or (eq ?etiqueta "[Principal]     ") (eq ?etiqueta "[Complementario]")))
+         then (println "                     Motivo: " ?m)))
 )
 
 (defmodule SALIDA
@@ -1288,55 +1346,85 @@
    (declare (salience 10))
    (object (is-a Usuario)
            (edad ?edad)
+           (dias_activos ?dact)
            (caidas_previas ?caidas)
+           (inestabilidad_marcha ?inm)
+           (mareo_al_levantarse ?mar)
+           (meses_activo ?mact)
+           (peso ?kg)
+           (altura ?cm)
            (padece_de $?conds))
    (object (is-a Programa)
-            (nivel_programa ?nprog)
+           (nivel_programa ?nprog)
            (intensidad_maxima ?imax)
+           (duracion_sesion ?dses)
            (num_dias ?ndias)
            (tiene_objetivo $?objs)
            (se_compone_de $?sesiones))
-   (perfil-abstracto (nivel-forma ?nforma)
+   (perfil-abstracto (grupo-edad ?ge)
                      (escala-borg ?borg)
-   )
+                     (carga-patologica ?cp)
+                     (categoria-peso ?cpz)
+                     (riesgo-caidas ?rca)
+                     (riesgo-caidas-alto ?rcaa)
+                     (fragilidad-muscular ?frag)
+                     (condiciones-activas $?cact))
    =>
+   (bind ?imc (/ (round (* 10 (/ ?kg (* (/ ?cm 100) (/ ?cm 100))))) 10))
    (println "===============================================================")
    (println "          PROGRAMA PERSONALIZADO DE ACTIVIDAD FISICA")
    (println "===============================================================")
-   (println "PERFIL DEL PACIENTE:")
-   (println "  - Edad: " ?edad " anos | Nivel de forma: " ?nforma " | Esfuerzo percibido: " ?borg " ")
-   (println "  - Caidas previas: " (if (eq ?caidas TRUE) then "Si" else "No"))
-   (println "  - Condiciones clinicas activas: " (formatear-lista $?conds))
-   (println crlf "PRESCRIPCION DEL PROGRAMA:")
-   (println "  - Nivel asignado: " (upcase ?nprog))
-   (println "  - Frecuencia: " ?ndias " dias/semana")
-   (println "  - Objetivos terapeuticos: " (formatear-lista $?objs))
-   (println "  - Esfuerzo: escala 1-10 (3 = muy suave, podria cantar;")
+   (println "DATOS DEL USUARIO:")
+   (println "  - Edad: " ?edad " anos (" (texto-categoria ?ge) ")")
+   (if (= ?dact 0)
+      then (println "  - Actividad actual: no hace actividad regular")
+      else (println "  - Actividad actual: " ?dact " dias/semana desde hace " ?mact " meses"))
+   (println "  - Esfuerzo percibido: " (texto-categoria ?borg))
+   (println "  - Caidas en el ultimo ano: " (if (eq ?caidas TRUE) then "si" else "no")
+            " | Se agarra al caminar: " (if (eq ?inm TRUE) then "si" else "no")
+            " | Mareo al levantarse: " (if (eq ?mar TRUE) then "si" else "no"))
+   (println "  - Condiciones: " (formatear-lista $?conds))
+   (println crlf "PERFIL INFERIDO (abstraccion):")
+   (println "  - IMC: " ?imc " (" (texto-categoria ?cpz) ")")
+   (println "  - Carga patologica: " ?cp)
+   (println "  - Riesgo de caidas: "
+            (if ?rcaa then "ALTO (dos o mas factores)" else (if ?rca then "si" else "no")))
+   (println "  - Fragilidad muscular: " (if ?frag then "si" else "no"))
+   (println crlf "SOLUCION ABSTRACTA (asociacion heuristica):")
+   (println "  - Nivel del programa: " (upcase ?nprog))
+   (println "  - Intensidad maxima: " ?imax " | Sesiones: " ?dses
+            " (hasta " (tope-total ?dses) " min)")
+   (println "  - Frecuencia: " ?ndias " dias/semana, con al menos un dia de descanso")
+   (println "  - Objetivos, por prioridad: " (formatear-lista $?objs))
+   (println "  - Esfuerzo objetivo en escala 1-10 (3 = muy suave, podria cantar;")
    (println "    5 = moderado, podria hablar pero no cantar)")
    (println "---------------------------------------------------------------")
 
+   (bind ?total 0)
    (progn$ (?ses $?sesiones)
       (bind ?dia (send ?ses get-dia))
       (bind ?dtot (send ?ses get-duracion_total))
-      (println crlf "DIA " ?dia " (Duracion total: " ?dtot " minutos)")
-      (imprimir-bloque (send ?ses get-tiene_calentamiento)  "[Calentamiento] " ?nprog ?imax)
-      (imprimir-bloque (send ?ses get-tiene_principal)      "[Principal]     " ?nprog ?imax)
-      (imprimir-bloque (send ?ses get-tiene_complementario) "[Complementario]" ?nprog ?imax)
-      (imprimir-bloque (send ?ses get-tiene_enfriamiento)   "[Enfriamiento]  " ?nprog ?imax))
+      (bind ?total (+ ?total ?dtot))
+      (println crlf "DIA " ?dia " (" ?dtot " minutos)")
+      (imprimir-bloque (send ?ses get-tiene_calentamiento)  "[Calentamiento] " ?nprog ?imax $?objs $?cact)
+      (imprimir-bloque (send ?ses get-tiene_principal)      "[Principal]     " ?nprog ?imax $?objs $?cact)
+      (imprimir-bloque (send ?ses get-tiene_complementario) "[Complementario]" ?nprog ?imax $?objs $?cact)
+      (imprimir-bloque (send ?ses get-tiene_enfriamiento)   "[Enfriamiento]  " ?nprog ?imax $?objs $?cact))
+   (println crlf "TOTAL SEMANAL: " ?total " minutos en " ?ndias " dias.")
 )
 
 (defrule SALIDA::inicio-advertencia-general
    (declare (salience 5))
    =>
    (println crlf "===============================================================")
-   (println "  Recomendaciones: ")
+   (println "RECOMENDACIONES:")
 )
 
 (defrule SALIDA::fin-advertencia-general
    (declare (salience -5))
    =>
-   (println "  Detenga la sesión si el esfuerzo percibido ")
-   (println "  es elevado o aparecen mareos o falta de aire. ")
+   (println "  - Detenga la sesion si el esfuerzo percibido")
+   (println "    es elevado o aparecen mareos o falta de aire.")
    (println crlf "===============================================================")
 )
 
@@ -1346,23 +1434,24 @@
    (object (is-a Usuario)
            (caidas_previas ?caidas)
            (padece_de $?conds))
-   (perfil-abstracto (escala-borg ?borg))
+   (perfil-abstracto (escala-borg ?borg) (riesgo-caidas-alto ?rcaa))
    (test ( or  (member$ [enfermedad_cardiovascular] ?conds)
                (member$ [diabetes] ?conds)
                (eq ?borg "esfuerzo_elevado")
-               (eq ?caidas TRUE) 
+               (eq ?caidas TRUE)
+               ?rcaa
          )
    )
    =>
-   (println "Requiere visto bueno médico antes de empezar.")
+   (println "  - Requiere visto bueno medico antes de empezar.")
 )
 
 (defrule SALIDA::advertencia-mareos
    (declare (salience 0))
    (perfil-abstracto (mareo-postural TRUE))
    =>
-   (println "Levantese en dos tiempos (sentado unos segundos antes de ponerse de pie),")
-   (println "no omita nunca la vuelta a la calma y beba agua durante la sesion.")
+   (println "  - Levantese en dos tiempos (sentado unos segundos antes de ponerse de pie),")
+   (println "    no omita nunca la vuelta a la calma y beba agua durante la sesion.")
 )
 
 
@@ -1372,5 +1461,5 @@
            (padece_de $?conds))
    (test (member$ [diabetes] ?conds))
    =>
-   (println "Controlar glucemia antes y después; llevar azúcar de acción rápida.")
+   (println "  - Controlar glucemia antes y despues; llevar azucar de accion rapida.")
 )
