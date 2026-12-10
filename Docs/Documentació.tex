@@ -404,10 +404,62 @@ Siguiendo el enfoque incremental, la validación se ha ejecutado de manera reite
     \item \textbf{Casos de contraste:} Parejas de perfiles que solo se diferencian en un dato (por ejemplo, 5 o 6 meses de actividad, el mismo IMC con distinto nivel de actividad, o el mismo perfil con distinto material). Se espera que el cambio en la recomendación sea pequeño pero justificado, y que se pueda explicar con una regla concreta. Así se demuestra que el sistema no genera programas genéricos.
 \end{itemize}
 
-\subsubsection{Análisis de resultados}
-Para cada caso de prueba documentado en el apartado correspondiente de la memoria se incluye: (1) la descripción del escenario y perfil de entrada, (2) la salida original generada directamente por el sistema en CLIPS, y (3) la explicación razonada de por qué el programa propuesto es adecuado en función de las entradas y de las reglas de conocimiento aplicadas.
+\subsubsection{Metodología de validación}
 
-% TODO: Referenciar o adjuntar aquí los juegos de prueba concretos con la salida original de CLIPS y su explicación detallada.
+Para comprobar la corrección funcional y la seguridad clínica del sistema se ha combinado un enfoque de \textbf{verificación automática} con una \textbf{revisión manual cualitativa} de las rutinas generadas:
+
+\begin{itemize}
+   \item \textbf{Verificación automática (\texttt{validar\_pruebas.clp}):} ejecuta en lote una batería de ocho casos de prueba representativos (T1--T8) y contrasta automáticamente la base de hechos final contra los valores esperados (oráculos) en \texttt{ABSTRACCION} y \texttt{CH}: \texttt{nivel\_programa}, \texttt{intensidad\_maxima}, \texttt{duracion\_sesion}, \texttt{num\_dias}, \texttt{carga-patologica}, \texttt{categoria-peso}, \texttt{riesgo-caidas}, \texttt{riesgo-caidas-alto} y la lista exacta de objetivos (\texttt{tiene\_objetivo}) en su orden de prioridad. Asimismo, verifica el cumplimiento de la regla \texttt{A12} (inclusión de \texttt{[obesidad]} si IMC $\ge 30$), la conservación de todas las patologías de \texttt{padece\_de} en \texttt{condiciones-activas} (\texttt{A9}) y un conjunto de invariantes globales sobre cada sesión generada: número de sesiones, presencia de calentamiento, enfriamiento y al menos un ejercicio principal sin duplicados diarios, cero contraindicaciones médicas, disponibilidad de todo el material requerido, respeto de los topes de nivel e intensidad (incluida la restricción de intensidad baja en equilibrio cuando hay riesgo de caídas), reglas de asignación de actividades complementarias y coherencia de duraciones dentro de los márgenes permitidos.
+   \item \textbf{Revisión manual cualitativa:} dado que el script automático inspecciona exclusivamente el estado de la base de hechos y las instancias en memoria, pero no evalúa el texto impreso por el módulo \texttt{SALIDA}, se han revisado manualmente las salidas completas de los ocho casos para verificar la coherencia de las dosis, el esfuerzo objetivo, los motivos de selección, las advertencias clínicas y la viabilidad práctica de combinar los ejercicios seleccionados en una misma sesión.
+\end{itemize}
+
+Tras los ajustes descritos al final de este apartado, la batería completa concluye con \textbf{8 pruebas superadas y 0 fallidas}.
+
+\subsubsection{Resumen de la batería de pruebas (T1--T8)}
+
+La Tabla~\ref{tab:bateria-pruebas} sintetiza los perfiles evaluados, la solución abstracta inferida, el tamaño del catálogo tras el filtrado y el volumen semanal finalmente ensamblado.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l X l l l c c c c}
+\toprule
+\textbf{ID} & \textbf{Perfil resumido} & \textbf{Nivel} & \textbf{Int.} & \textbf{Sesión} & \textbf{Días} & \textbf{Comp.} & \textbf{Aptos} & \textbf{Min/sem} \\
+\midrule
+T1 & 67 a., sedentario, IMC 24,9, material básico & Inicial & Mod. & Media & 4 & 0 & 43 & 125 \\
+T2 & 68 a., 3 d/sem (4 m.), Borg 4, banda y pesas & Mejora & Mod. & Media & 5 & 1 & 69 & 230 \\
+T3 & 66 a., 5 d/sem (12 m.), Borg 2, 7 d. disp., todo mat. & Mant. & Mod. & Larga & 6 & 2 & 81 & 345 \\
+T4 & 72 a., diabetes + artrosis rodilla, IMC 28,7 & Mejora & Baja & Media & 4 & 1 & 57 & 200 \\
+T5 & 87 a., IMC 17,7, cardiopatía + osteop. + mov. red. & Mejora & Baja & Corta & 3 & 0 & 29 & 90 \\
+T6 & 71 a., Borg 7, IMC 36,0 (no decl.), inest. + mareo & Inicial & Baja & Corta & 3 & 0 & 45 & 90 \\
+T7 & 70 a., 4 d/sem (\textbf{5 meses}), osteoporosis & Mejora & Mod. & Media & 5 & 1 & 58 & 225 \\
+T8 & 70 a., 4 d/sem (\textbf{6 meses}), osteoporosis & Mant. & Mod. & Media & 5 & 2 & 60 & 245 \\
+\bottomrule
+\end{tabularx}
+\caption{Resumen de los resultados obtenidos en la batería de pruebas T1--T8 (todos los casos superados sin errores de verificación).}
+\label{tab:bateria-pruebas}
+\end{table}
+
+\subsubsection{Análisis detallado de los resultados}
+
+\begin{itemize}
+   \item \textbf{Progresión en perfiles base (T1 $\rightarrow$ T2 $\rightarrow$ T3):} el sistema muestra una progresión coherente del volumen semanal (125, 230 y 345 minutos), de la frecuencia (4, 5 y 6 días) y de las actividades complementarias (0, 1 y 2). En T3, aunque el usuario declara disponibilidad de 7 días, el planificador aplica correctamente el tope de 6 días para garantizar al menos una jornada de descanso semanal. En T2, los días 1, 3 y 5 alternan la pareja \textit{Boxeo sentado} y \textit{Subir y bajar escaleras} porque ambos ejercicios trabajan simultáneamente los dos objetivos del programa (resistencia y fortalecimiento muscular), evitando siempre la repetición en días consecutivos.
+
+   \item \textbf{Seguridad clínica y poda por contraindicaciones (T4 y T5):} en T4, la artrosis de rodilla excluye los 7 ejercicios que sobrecargan la articulación (sentadillas, escaleras, senderismo y caminar de puntillas/talones) y prioriza alternativas seguras recomendadas (\textit{Bicicleta estática suave}, \textit{Extensión de rodilla sentado} y \textit{Extensión de piernas con banda elástica}), activando además las advertencias de visto bueno médico y control de glucemia. En T5, la combinación de multimorbilidad y riesgo alto de caídas descarta 39 ejercicios por contraindicación médica (reduciendo el catálogo a 29 ejercicios aptos) y genera sesiones de 30 minutos realizadas íntegramente sentado o con apoyo de silla. El nivel \texttt{MEJORA} en un usuario de 87 años responde a la separación explícita entre \textit{experiencia previa} (2 días/semana durante 10 meses) y \textit{seguridad clínica}, que sí restringe la intensidad a \texttt{baja}, la duración a \texttt{corta} y la frecuencia a 3 días. La coincidencia entre los días 1 y 3 es igualmente coherente con la estrategia de alternar pocas opciones óptimas en perfiles muy restringidos para facilitar el aprendizaje.
+
+   \item \textbf{Inferencia de información implícita (T6):} pese a que el usuario no declara ninguna patología (\texttt{Condiciones declaradas: ninguno}), el sistema infiere \textit{obesidad severa} a partir del IMC (36,0) e incorpora \texttt{[obesidad]} a \texttt{condiciones-activas}, lo que se refleja en la selección de \textit{Marcha sentada} (recomendado para obesidad y riesgo de caídas). Asimismo, detecta \textit{riesgo de caídas alto} por acumulación de factores (inestabilidad al caminar y mareo postural) sin caídas previas, fuerza el nivel \texttt{INICIAL} y la intensidad \texttt{baja} debido a un esfuerzo percibido elevado (Borg 7), y dispara las advertencias de visto bueno médico y levantamiento en dos tiempos.
+
+   \item \textbf{Sensibilidad en frontera y cobertura de objetivos (T7 frente a T8):} ambos perfiles son idénticos salvo en la antigüedad de la práctica (5 frente a 6 meses). Este cambio mínimo provoca el salto de \texttt{MEJORA} a \texttt{MANTENIMIENTO}, amplía el catálogo apto de 58 a 60 ejercicios, incrementa las repeticiones pautadas y añade una segunda actividad complementaria el Día 4 (\textit{Pilates en silla}, recomendado para osteoporosis), elevando el volumen semanal de 225 a 245 minutos. En ambos casos se verifica el efecto del bono de cobertura (\texttt{bono-cobertura}), que introduce \textit{Marcha sentada con brazos} el Día 1 para garantizar que el objetivo \texttt{resistencia} no quede sin trabajar en la semana. Cabe señalar que en T8 los días sin complementaria mantienen dos ejercicios principales (y no tres) porque la osteoporosis activa \texttt{riesgo-caidas}, lo que conserva la duración de sesión en \texttt{media} (tope de 25 minutos en el bloque principal) en lugar de \texttt{larga}.
+\end{itemize}
+
+\subsubsection{Limitaciones conocidas observadas en las pruebas}
+
+La revisión manual de las salidas ha puesto de manifiesto dos limitaciones de diseño que conviene documentar como posibles líneas de mejora futura:
+
+\begin{itemize}
+   \item \textbf{Compatibilidad de entorno dentro de una misma sesión:} en T3 (Días 3 y 6), el planificador combina ejercicios en seco con silla o escaleras y \textit{Caminar dentro del agua} (piscina) en la misma sesión. Aunque el usuario dispone de todo el material necesario, el sistema no modela restricciones de ubicación (agua frente a seco) dentro de una misma jornada.
+   \item \textbf{Dosis genéricas en ejercicios de equilibrio:} al asignar la pauta por subclase de ejercicio, la indicación \textit{``(por lado si es a una pierna)''} aparece en ejercicios de equilibrio dinámico donde no aplica literalmente, como \textit{Caminar de lado}, \textit{Caminar de puntillas y de talones} o \textit{Levantarse, caminar tres metros y volver}.
+\end{itemize}
 
 \newpage
 \appendix
@@ -593,9 +645,18 @@ En caso de querer reiniciar el proyecto:
 
 \begin{itemize}
     \item \textbf{(Opcional):} Abrir \texttt{Environment} $\rightarrow$ \texttt{Clear Scrollback} y seleccionar la opción para limpiar la consola.
-    \item Abrir \texttt{Environment} $\rightarrow$ \texttt{Load Batch} i seleccionar \texttt{ejecutar.bat}
+    \item Abrir \texttt{Environment} $\rightarrow$ \texttt{Load Batch} y seleccionar \texttt{ejecutar.bat}
     \item Presionar intro para marcar instrucción de \texttt{(run)}
     \end{itemize}
+
+En caso de querer ejecutar los juegos de pruebas:
+
+\begin{itemize}
+    \item Abrir \texttt{Environment} $\rightarrow$ \texttt{Load Batch} y seleccionar el archivo \texttt{ejecutar\_pruebas.bat}.
+    \item Pulsar la tecla Intro para ejecutar la última instrucción en cola.
+    \item Comprobar que se hayan ejecutado todas las instrucciones hasta \texttt{(dribble-off)}.
+    \item Acceder al archivo \texttt{salidas\_pruebas.txt}, donde se encuentran los resultados de las pruebas.
+\end{itemize}
 
 \begin{figure}[H]
     \centering
