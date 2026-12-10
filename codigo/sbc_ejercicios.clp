@@ -3,7 +3,7 @@
 ;;; Compatible con CLIPS 6.4.2
 ;;; =========================================================
 
-;;;falta quitar duracion max
+
 ;; Plantilla intermedia para las hipótesis de la Clasificación Heurística
 (deftemplate MAIN::perfil-abstracto
    (slot grupo-edad (type STRING) (default ""))
@@ -82,7 +82,6 @@
 )
 
 
-;; conversion de mi escala de esfuerzo, borg = 6 + 1,4 × esfuerzo percibido (0-10)
 (defrule PREGUNTAS::entrevistar-usuario
    (not (object (is-a Usuario)))
    =>
