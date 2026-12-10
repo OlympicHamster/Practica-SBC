@@ -582,10 +582,12 @@
 ;;; CH1. nivel_programa
 (defrule CH::CH1-nivel-programa
    (declare (salience 50))
+   ?u <- (object (is-a Usuario))
    (perfil-abstracto (nivel-forma ?niv&~""))
    (not (object (is-a Programa)))
    =>
    (make-instance [programa] of Programa (nivel_programa ?niv))
+   (modify-instance ?u (se_le_asigna [programa]))
 )
 
 
@@ -1223,7 +1225,7 @@
 )
 
 ;;; =========================================================
-;;; MÓDULO 5 - SALIDA (Presentación del plan semanal)
+;;; MÓDULO 6 - SALIDA (Presentación del plan semanal)
 ;;; =========================================================
 
 (deffunction MAIN::reemplazar-guiones (?texto)
