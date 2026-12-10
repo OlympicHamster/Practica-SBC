@@ -60,11 +60,19 @@
    (bind ?errs (+ ?errs (check-eq "tiene_objetivo"     ?objs  ?objs-esp)))
 
    ;; Regla A12: si IMC >= 30 debe figurar [obesidad] en condiciones-activas
-   (if (or (eq ?peso "obesidad") (eq ?peso "obesidad_severa")) then
-      (bind ?errs (+ ?errs
-         (check-true "A12 obesidad por IMC"
-                     (neq (member$ [obesidad] ?cact) FALSE)
-                     "IMC >= 30 pero [obesidad] no esta en condiciones-activas"))))
+    (if (or (eq ?peso "obesidad") (eq ?peso "obesidad_severa")) then
+        (bind ?errs (+ ?errs
+            (check-true "A12 obesidad por IMC"
+                        (neq (member$ [obesidad] ?cact) FALSE)
+                        "IMC >= 30 pero [obesidad] no esta en condiciones-activas"))))
+    
+
+    ;; Todas las condiciones de Usuario.padece_de deben estar en condiciones-activas
+    (progn$ (?pc (send [usuario_actual] get-padece_de))
+        (bind ?errs (+ ?errs
+            (check-true "A9 condicion en condiciones-activas"
+                        (neq (member$ ?pc ?cact) FALSE)
+                        (str-cat "falta " ?pc " en condiciones-activas")))))
 
    ;; 3. Invariantes globales de PLANIFICACION y seguridad clinica
    (bind ?errs (+ ?errs (check-eq "sesiones creadas" (length$ ?sesiones) ?ndias)))

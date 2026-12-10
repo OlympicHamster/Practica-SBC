@@ -9,6 +9,7 @@
    (slot grupo-edad (type STRING) (default ""))
    (slot escala-borg (type STRING) (default ""))
    (slot nivel-forma (type STRING) (default ""))
+   (slot obesidad-por-imc (type SYMBOL) (default FALSE))
    (slot limitacion-articular (type SYMBOL) (default FALSE))
    (slot limitacion-respiratoria (type SYMBOL) (default FALSE))
    (slot riesgo-cardiometabolico (type SYMBOL) (default FALSE))
@@ -159,7 +160,7 @@
             (case 9 then [movilidad_reducida])))
       (if (not (member$ ?inst ?condiciones)) then
          (bind ?condiciones (create$ ?condiciones ?inst))
-         (println "   -> Anadida: " ?inst))
+         (println "   -> Añadida: " ?inst))
       (bind ?opcion (ask-int "   Otra opcion (0 para terminar): " 0 9)))
 
    ;; --- Material disponible (poda por material, FILTRADO) ---
@@ -183,7 +184,7 @@
             (case 4 then "piscina")))
       (if (not (member$ ?m ?material)) then
          (bind ?material (create$ ?material ?m))
-         (println "   -> Anadido: " ?m))
+         (println "   -> Añadido: " ?m))
       (bind ?opcion (ask-int "   Otra opcion (0 para terminar): " 0 4)))
 
 
@@ -437,8 +438,7 @@
                   (inestabilidad_marcha ?inm)
                   (padece_de $?conds)
          )
-   ?p <- (perfil-abstracto (condiciones-activas $?conds)
-                           (mareo-postural ?mp)
+   ?p <- (perfil-abstracto (mareo-postural ?mp)
                            (grupo-edad ?ge)
                            (fragilidad-muscular ?fm)
                            (limitacion-articular ?la)
@@ -476,7 +476,7 @@
 )
 
 (defrule ABSTRACCION::A9-condiciones-activas-riesgo-caidas
-   (declare (salience 10))
+   (declare (salience 5))
    ?p <- (perfil-abstracto (condiciones-activas $?conds) (riesgo-caidas TRUE))
    (test (not (member$ [riesgo_caidas] $?conds)))
    =>
@@ -519,15 +519,17 @@
 
 ;;; A12. obesidad detectada por IMC
 ;;; La obesidad se define por un IMC >= 30, aunque el usuario no la haya declarado.
-;;; Se anade a padece_de para que A3, A6, A9 y el filtrado la tengan en cuenta.
+;;; Se añade a padece_de para que A3, A6, A9 y el filtrado la tengan en cuenta.
 ;;; Salience 60: antes de A3, A6 y A10 (50) y de A9 (10).
 (defrule ABSTRACCION::A12-obesidad-por-imc
    (declare (salience 60))
-   (perfil-abstracto (categoria-peso "obesidad" | "obesidad_severa"))
+   ?p <- (perfil-abstracto (categoria-peso "obesidad" | "obesidad_severa")
+                            (obesidad-por-imc FALSE))
    ?u <- (object (is-a Usuario) (padece_de $?conds))
    (test (not (member$ [obesidad] $?conds)))
    =>
    (modify-instance ?u (padece_de (create$ $?conds [obesidad])))
+   (modify ?p (obesidad-por-imc TRUE))
 )
 
 ;;; A13. mareo-postural
@@ -811,7 +813,7 @@
 
 
 (defrule CH::CH5-recortar-objetivos-corta
-   (declare (salience -10))
+   (declare (salience -5))
    ?pr <- (object (is-a Programa)
                  (tiene_objetivo $?objs)
                  (duracion_sesion ?dur))
@@ -1277,7 +1279,8 @@
          then (return "a ritmo lento, respirando profundamente")
          else (return "mantener cada posicion 10-30 s, repetir 3-5 veces")))
    (if (eq ?fase "enfriamiento") then (return "bajando el ritmo poco a poco"))
-   (if (eq ?niv "inicial")
+   (if (or (eq ?niv "inicial")
+           (neq (str-index "con pausas" (send ?ej get-nombre)) FALSE))
       then "en tramos de 5 min con pausas si lo necesita"
       else "de forma continua"))
 
@@ -1361,6 +1364,7 @@
            (se_compone_de $?sesiones))
    (perfil-abstracto (grupo-edad ?ge)
                      (escala-borg ?borg)
+                     (obesidad-por-imc ?ob-imc)
                      (carga-patologica ?cp)
                      (categoria-peso ?cpz)
                      (riesgo-caidas ?rca)
@@ -1381,7 +1385,10 @@
    (println "  - Caidas en el ultimo ano: " (if (eq ?caidas TRUE) then "si" else "no")
             " | Se agarra al caminar: " (if (eq ?inm TRUE) then "si" else "no")
             " | Mareo al levantarse: " (if (eq ?mar TRUE) then "si" else "no"))
-   (println "  - Condiciones: " (formatear-lista $?conds))
+   (bind ?conds-decl (if ?ob-imc
+      then (delete-member$ $?conds [obesidad])
+      else $?conds))
+   (println "  - Condiciones declaradas: " (formatear-lista ?conds-decl))
    (println crlf "PERFIL INFERIDO (abstraccion):")
    (println "  - IMC: " ?imc " (" (texto-categoria ?cpz) ")")
    (println "  - Condiciones consideradas: " (formatear-lista $?cact))
