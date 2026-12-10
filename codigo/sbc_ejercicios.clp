@@ -531,7 +531,7 @@
    (modify-instance ?u (padece_de (create$ $?conds [obesidad])))
 )
 
-;;; A13. mareo_postural
+;;; A13. mareo-postural
 ;;; Mareo o vision borrosa al levantarse: es el sintoma tipico de la hipotension
 ;;; ortostatica. No se diagnostica; se trata como una limitacion que hay que
 ;;; tener en cuenta (causa de caidas, cambios de postura lentos, vuelta a la calma).
@@ -1334,8 +1334,7 @@
                " | esfuerzo " (esfuerzo-objetivo ?ej ?niv ?imax) "/10"
                " | material: " (formatear-lista (send ?ej get-material)))
       (bind ?m (motivo-ejercicio ?ej ?objs ?conds))
-      (if (and (neq ?m "")
-               (or (eq ?etiqueta "[Principal]     ") (eq ?etiqueta "[Complementario]")))
+      (if (neq ?m "")
          then (println "                     Motivo: " ?m)))
 )
 
@@ -1386,19 +1385,21 @@
    (println "  - Condiciones: " (formatear-lista $?conds))
    (println crlf "PERFIL INFERIDO (abstraccion):")
    (println "  - IMC: " ?imc " (" (texto-categoria ?cpz) ")")
+   (println "  - Condiciones consideradas: " (formatear-lista $?cact))
    (println "  - Carga patologica: " ?cp)
    (println "  - Riesgo de caidas: "
             (if ?rcaa then "ALTO (dos o mas factores)" else (if ?rca then "si" else "no")))
    (println "  - Fragilidad muscular: " (if ?frag then "si" else "no"))
+   
    (println crlf "SOLUCION ABSTRACTA (asociacion heuristica):")
    (println "  - Nivel del programa: " (upcase ?nprog))
    (println "  - Intensidad maxima: " ?imax " | Sesiones: " ?dses
             " (hasta " (tope-total ?dses) " min)")
    (println "  - Frecuencia: " ?ndias " dias/semana, con al menos un dia de descanso")
    (println "  - Objetivos, por prioridad: " (formatear-lista $?objs))
+   (println "---------------------------------------------------------------")
    (println "  - Esfuerzo objetivo en escala 1-10 (3 = muy suave, podria cantar;")
    (println "    5 = moderado, podria hablar pero no cantar)")
-   (println "---------------------------------------------------------------")
 
    (bind ?total 0)
    (progn$ (?ses $?sesiones)
