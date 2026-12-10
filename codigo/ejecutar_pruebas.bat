@@ -1,0 +1,7 @@
+(clear)
+(load "ontologia_practica2_limpia.clp")
+(load "sbc_ejercicios.clp")
+(load "validar_pruebas.clp")
+(dribble-on "salidas_pruebas.txt")
+(ejecutar-bateria-pruebas)
+(dribble-off)

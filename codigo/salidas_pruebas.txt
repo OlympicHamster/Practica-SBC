@@ -1,0 +1,1013 @@
+TRUE
+CLIPS> (ejecutar-bateria-pruebas)
+
+###############################################################
+>>> EJECUTANDO T1: Base sedentario (nivel inicial)
+###############################################################
+
+===============================================================
+   SISTEMA BASADO EN EL CONOCIMIENTO: EJERCICIO FISICO (>65)
+===============================================================
+
+[FILTRADO] Excluido 'Natación a ritmo libre' por material no disponible.
+[FILTRADO] Excluido 'Aquagym' por material no disponible.
+[FILTRADO] Excluido 'Caminar dentro del agua' por material no disponible.
+[FILTRADO] Excluido 'Bicicleta estática suave' por material no disponible.
+[FILTRADO] Excluido 'Empuje de pecho con banda elástica' por material no disponible.
+[FILTRADO] Excluido 'Extensión de piernas con banda elástica' por material no disponible.
+[FILTRADO] Excluido 'Remo con banda elástica sentado' por material no disponible.
+[FILTRADO] Excluido 'Extensión de tríceps con pesas' por material no disponible.
+[FILTRADO] Excluido 'Flexión de codo con pesas' por material no disponible.
+[FILTRADO] Excluido 'Elevación de brazos por encima de la cabeza con pesas' por material no disponible.
+[FILTRADO] Excluido 'Pedaleo suave en bicicleta estática' por material no disponible.
+[FILTRADO] Excluido 'Natación suave' por material no disponible.
+[FILTRADO] Excluido 'Elevación de brazos con pesas ligeras' por material no disponible.
+[FILTRADO] Excluido 'Bicicleta estática' por material no disponible.
+[FILTRADO] Excluido 'Fortalecimiento de espalda con banda elástica' por material no disponible.
+[FILTRADO] Catalogo depurado: 43 ejercicios aptos disponibles.
+
+[PLANIFICACION] Programa generado -> Nivel: inicial | Dias/semana: 4 (maximo 4, disponibles 4)
+
+[PLANIFICACION] Rutina semanal de 4 dias ensamblada correctamente.
+
+===============================================================
+          PROGRAMA PERSONALIZADO DE ACTIVIDAD FISICA
+===============================================================
+DATOS DEL USUARIO:
+  - Edad: 67 anos (65-74 anos)
+  - Actividad actual: no hace actividad regular
+  - Esfuerzo percibido: minimo (1-3)
+  - Caidas en el ultimo ano: no | Se agarra al caminar: no | Mareo al levantarse: no
+  - Condiciones: ninguno
+
+PERFIL INFERIDO (abstraccion):
+  - IMC: 24.9 (normopeso)
+  - Condiciones consideradas: ninguno
+  - Carga patologica: baja
+  - Riesgo de caidas: no
+  - Fragilidad muscular: no
+
+SOLUCION ABSTRACTA (asociacion heuristica):
+  - Nivel del programa: INICIAL
+  - Intensidad maxima: moderada | Sesiones: media (hasta 65 min)
+  - Frecuencia: 4 dias/semana, con al menos un dia de descanso
+  - Objetivos, por prioridad: fortalecimiento muscular
+---------------------------------------------------------------
+  - Esfuerzo objetivo en escala 1-10 (3 = muy suave, podria cantar;
+    5 = moderado, podria hablar pero no cantar)
+
+DIA 1 (35 minutos)
+   [Calentamiento] : Marcha suave en el sitio
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: ninguno
+   [Principal]     : Sentadilla en silla
+                     15 min | 1 serie de 10-15 repeticiones | esfuerzo 3/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular
+   [Enfriamiento]  : Estiramiento de piernas sentado
+                     10 min | mantener cada posicion 10-30 s, repetir 3-5 veces | esfuerzo 2-3/10 | material: silla
+
+DIA 2 (30 minutos)
+   [Calentamiento] : Movilidad articular suave
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: ninguno
+   [Principal]     : Flexiones verticales de asiento
+                     10 min | 1 serie de 10-15 repeticiones | esfuerzo 3/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular
+   [Enfriamiento]  : Respiración y relajación
+                     10 min | a ritmo lento, respirando profundamente | esfuerzo 2-3/10 | material: ninguno
+
+DIA 3 (30 minutos)
+   [Calentamiento] : Marcha sentada
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+   [Principal]     : Elevación de talones con apoyo
+                     10 min | 1 serie de 10-15 repeticiones | esfuerzo 3/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular
+   [Enfriamiento]  : Estiramiento de pantorrillas en la pared
+                     10 min | mantener cada posicion 10-30 s, repetir 3-5 veces | esfuerzo 2-3/10 | material: ninguno
+
+DIA 4 (30 minutos)
+   [Calentamiento] : Movilidad de hombros y cuello sentado
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+   [Principal]     : Extensión de rodilla sentado
+                     10 min | 1 serie de 10-15 repeticiones | esfuerzo 3/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular
+   [Enfriamiento]  : Estiramiento de isquiotibiales sentado
+                     10 min | mantener cada posicion 10-30 s, repetir 3-5 veces | esfuerzo 2-3/10 | material: silla
+
+TOTAL SEMANAL: 125 minutos en 4 dias.
+
+===============================================================
+RECOMENDACIONES:
+  - Detenga la sesion si el esfuerzo percibido
+    es elevado o aparecen mareos o falta de aire.
+
+===============================================================
+[OK] T1 SUPERADO (0 errores de verificacion).
+
+
+###############################################################
+>>> EJECUTANDO T2: Base activo reciente (nivel mejora)
+###############################################################
+
+===============================================================
+   SISTEMA BASADO EN EL CONOCIMIENTO: EJERCICIO FISICO (>65)
+===============================================================
+
+[FILTRADO] Excluido 'Natación a ritmo libre' por material no disponible.
+[FILTRADO] Excluido 'Aquagym' por material no disponible.
+[FILTRADO] Excluido 'Caminar dentro del agua' por material no disponible.
+[FILTRADO] Excluido 'Bicicleta estática suave' por material no disponible.
+[FILTRADO] Excluido 'Pedaleo suave en bicicleta estática' por material no disponible.
+[FILTRADO] Excluido 'Natación suave' por material no disponible.
+[FILTRADO] Excluido 'Bicicleta estática' por material no disponible.
+[FILTRADO] Catalogo depurado: 69 ejercicios aptos disponibles.
+
+[PLANIFICACION] Programa generado -> Nivel: mejora | Dias/semana: 5 (maximo 5, disponibles 5)
+
+[PLANIFICACION] Rutina semanal de 5 dias ensamblada correctamente.
+
+===============================================================
+          PROGRAMA PERSONALIZADO DE ACTIVIDAD FISICA
+===============================================================
+DATOS DEL USUARIO:
+  - Edad: 68 anos (65-74 anos)
+  - Actividad actual: 3 dias/semana desde hace 4 meses
+  - Esfuerzo percibido: moderado (4-6)
+  - Caidas en el ultimo ano: no | Se agarra al caminar: no | Mareo al levantarse: no
+  - Condiciones: ninguno
+
+PERFIL INFERIDO (abstraccion):
+  - IMC: 24.8 (normopeso)
+  - Condiciones consideradas: ninguno
+  - Carga patologica: baja
+  - Riesgo de caidas: no
+  - Fragilidad muscular: no
+
+SOLUCION ABSTRACTA (asociacion heuristica):
+  - Nivel del programa: MEJORA
+  - Intensidad maxima: moderada | Sesiones: media (hasta 65 min)
+  - Frecuencia: 5 dias/semana, con al menos un dia de descanso
+  - Objetivos, por prioridad: fortalecimiento muscular, resistencia
+---------------------------------------------------------------
+  - Esfuerzo objetivo en escala 1-10 (3 = muy suave, podria cantar;
+    5 = moderado, podria hablar pero no cantar)
+
+DIA 1 (40 minutos)
+   [Calentamiento] : Marcha suave en el sitio
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: ninguno
+                     Motivo: trabaja resistencia
+   [Principal]     : Boxeo sentado
+                     10 min | de forma continua | esfuerzo 5-6/10 | material: silla
+                     Motivo: trabaja resistencia, fortalecimiento muscular
+   [Principal]     : Subir y bajar escaleras
+                     10 min | de forma continua | esfuerzo 5-6/10 | material: ninguno
+                     Motivo: trabaja resistencia, fortalecimiento muscular
+   [Enfriamiento]  : Caminar lento para volver a la calma
+                     10 min | bajando el ritmo poco a poco | esfuerzo 2-3/10 | material: ninguno
+                     Motivo: trabaja resistencia
+
+DIA 2 (65 minutos)
+   [Calentamiento] : Marcha sentada
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+                     Motivo: trabaja resistencia
+   [Principal]     : Fortalecimiento de espalda con banda elástica
+                     15 min | 2 series de 10-12 repeticiones | esfuerzo 5-6/10 | material: banda elastica
+                     Motivo: trabaja fortalecimiento muscular
+   [Complementario]: Tareas domésticas activas
+                     30 min | a ritmo comodo, sin forzar | esfuerzo 3-4/10 | material: ninguno
+                     Motivo: trabaja resistencia, fortalecimiento muscular
+   [Enfriamiento]  : Estiramiento de piernas sentado
+                     10 min | mantener cada posicion 10-30 s, repetir 3-5 veces | esfuerzo 2-3/10 | material: silla
+
+DIA 3 (40 minutos)
+   [Calentamiento] : Caminar suave progresivo
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: ninguno
+                     Motivo: trabaja resistencia
+   [Principal]     : Subir y bajar escaleras
+                     10 min | de forma continua | esfuerzo 5-6/10 | material: ninguno
+                     Motivo: trabaja resistencia, fortalecimiento muscular
+   [Principal]     : Boxeo sentado
+                     10 min | de forma continua | esfuerzo 5-6/10 | material: silla
+                     Motivo: trabaja resistencia, fortalecimiento muscular
+   [Enfriamiento]  : Caminar lento para volver a la calma
+                     10 min | bajando el ritmo poco a poco | esfuerzo 2-3/10 | material: ninguno
+                     Motivo: trabaja resistencia
+
+DIA 4 (45 minutos)
+   [Calentamiento] : Marcha sentada
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+                     Motivo: trabaja resistencia
+   [Principal]     : Caminar a ritmo moderado
+                     25 min | de forma continua | esfuerzo 5-6/10 | material: ninguno
+                     Motivo: trabaja resistencia
+   [Enfriamiento]  : Respiración y relajación
+                     10 min | a ritmo lento, respirando profundamente | esfuerzo 2-3/10 | material: ninguno
+
+DIA 5 (40 minutos)
+   [Calentamiento] : Caminar suave progresivo
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: ninguno
+                     Motivo: trabaja resistencia
+   [Principal]     : Boxeo sentado
+                     10 min | de forma continua | esfuerzo 5-6/10 | material: silla
+                     Motivo: trabaja resistencia, fortalecimiento muscular
+   [Principal]     : Subir y bajar escaleras
+                     10 min | de forma continua | esfuerzo 5-6/10 | material: ninguno
+                     Motivo: trabaja resistencia, fortalecimiento muscular
+   [Enfriamiento]  : Caminar lento para volver a la calma
+                     10 min | bajando el ritmo poco a poco | esfuerzo 2-3/10 | material: ninguno
+                     Motivo: trabaja resistencia
+
+TOTAL SEMANAL: 230 minutos en 5 dias.
+
+===============================================================
+RECOMENDACIONES:
+  - Detenga la sesion si el esfuerzo percibido
+    es elevado o aparecen mareos o falta de aire.
+
+===============================================================
+[OK] T2 SUPERADO (0 errores de verificacion).
+
+
+###############################################################
+>>> EJECUTANDO T3: Base activo consolidado (mantenimiento, tope 6 dias)
+###############################################################
+
+===============================================================
+   SISTEMA BASADO EN EL CONOCIMIENTO: EJERCICIO FISICO (>65)
+===============================================================
+
+[FILTRADO] Catalogo depurado: 81 ejercicios aptos disponibles.
+
+[PLANIFICACION] Programa generado -> Nivel: mantenimiento | Dias/semana: 6 (maximo 6, disponibles 7)
+
+[PLANIFICACION] Rutina semanal de 6 dias ensamblada correctamente.
+
+===============================================================
+          PROGRAMA PERSONALIZADO DE ACTIVIDAD FISICA
+===============================================================
+DATOS DEL USUARIO:
+  - Edad: 66 anos (65-74 anos)
+  - Actividad actual: 5 dias/semana desde hace 12 meses
+  - Esfuerzo percibido: minimo (1-3)
+  - Caidas en el ultimo ano: no | Se agarra al caminar: no | Mareo al levantarse: no
+  - Condiciones: ninguno
+
+PERFIL INFERIDO (abstraccion):
+  - IMC: 23.0 (normopeso)
+  - Condiciones consideradas: ninguno
+  - Carga patologica: baja
+  - Riesgo de caidas: no
+  - Fragilidad muscular: no
+
+SOLUCION ABSTRACTA (asociacion heuristica):
+  - Nivel del programa: MANTENIMIENTO
+  - Intensidad maxima: moderada | Sesiones: larga (hasta 90 min)
+  - Frecuencia: 6 dias/semana, con al menos un dia de descanso
+  - Objetivos, por prioridad: fortalecimiento muscular, resistencia, equilibrio
+---------------------------------------------------------------
+  - Esfuerzo objetivo en escala 1-10 (3 = muy suave, podria cantar;
+    5 = moderado, podria hablar pero no cantar)
+
+DIA 1 (55 minutos)
+   [Calentamiento] : Marcha suave en el sitio
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: ninguno
+                     Motivo: trabaja resistencia
+   [Principal]     : Elevación de talones con apoyo
+                     10 min | 2-3 series de 8-12 repeticiones | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular, equilibrio
+   [Principal]     : Subir y bajar un escalón
+                     15 min | 2-3 series de 8-12 repeticiones | esfuerzo 5-6/10 | material: ninguno
+                     Motivo: trabaja fortalecimiento muscular, resistencia
+   [Principal]     : Flexión de rodilla de pie con apoyo
+                     10 min | 2-3 series de 8-12 repeticiones | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular, equilibrio
+   [Enfriamiento]  : Estiramiento de cuádriceps con apoyo
+                     10 min | mantener cada posicion 10-30 s, repetir 3-5 veces | esfuerzo 2-3/10 | material: silla
+                     Motivo: trabaja equilibrio
+
+DIA 2 (60 minutos)
+   [Calentamiento] : Marcha sentada
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+                     Motivo: trabaja resistencia
+   [Principal]     : Flexión de cadera de pie con apoyo
+                     10 min | 2-3 series de 8-12 repeticiones | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular, equilibrio
+   [Complementario]: Baile suave
+                     30 min | a ritmo comodo, sin forzar | esfuerzo 5-6/10 | material: ninguno
+                     Motivo: trabaja equilibrio, resistencia
+   [Enfriamiento]  : Caminar lento para volver a la calma
+                     10 min | bajando el ritmo poco a poco | esfuerzo 2-3/10 | material: ninguno
+                     Motivo: trabaja resistencia
+
+DIA 3 (60 minutos)
+   [Calentamiento] : Caminar suave progresivo
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: ninguno
+                     Motivo: trabaja resistencia
+   [Principal]     : Elevación lateral de pierna con apoyo
+                     10 min | 2-3 series de 8-12 repeticiones | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular, equilibrio
+   [Principal]     : Boxeo sentado
+                     10 min | de forma continua | esfuerzo 5-6/10 | material: silla
+                     Motivo: trabaja resistencia, fortalecimiento muscular
+   [Principal]     : Caminar dentro del agua
+                     20 min | de forma continua | esfuerzo 3-4/10 | material: piscina
+                     Motivo: trabaja resistencia, equilibrio
+   [Enfriamiento]  : Estiramiento de cuádriceps con apoyo
+                     10 min | mantener cada posicion 10-30 s, repetir 3-5 veces | esfuerzo 2-3/10 | material: silla
+                     Motivo: trabaja equilibrio
+
+DIA 4 (60 minutos)
+   [Calentamiento] : Balanceo de brazos y piernas con apoyo
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+                     Motivo: trabaja equilibrio
+   [Principal]     : Subir y bajar escaleras
+                     10 min | de forma continua | esfuerzo 5-6/10 | material: ninguno
+                     Motivo: trabaja resistencia, fortalecimiento muscular
+   [Complementario]: Aquagym
+                     30 min | a ritmo comodo, sin forzar | esfuerzo 5-6/10 | material: piscina
+                     Motivo: trabaja resistencia, fortalecimiento muscular
+   [Enfriamiento]  : Caminar lento para volver a la calma
+                     10 min | bajando el ritmo poco a poco | esfuerzo 2-3/10 | material: ninguno
+                     Motivo: trabaja resistencia
+
+DIA 5 (50 minutos)
+   [Calentamiento] : Pedaleo suave en bicicleta estática
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: bicicleta
+                     Motivo: trabaja resistencia
+   [Principal]     : Caminar de lado
+                     10 min | 2 series de 12-15 repeticiones (por lado si es a una pierna) | esfuerzo 3-4/10 | material: ninguno
+                     Motivo: trabaja equilibrio, fortalecimiento muscular
+   [Principal]     : Levantarse, caminar tres metros y volver
+                     10 min | 2 series de 12-15 repeticiones (por lado si es a una pierna) | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja equilibrio, fortalecimiento muscular
+   [Principal]     : Caminar de puntillas y de talones
+                     10 min | 2 series de 12-15 repeticiones (por lado si es a una pierna) | esfuerzo 3-4/10 | material: ninguno
+                     Motivo: trabaja equilibrio, fortalecimiento muscular
+   [Enfriamiento]  : Estiramiento de cuádriceps con apoyo
+                     10 min | mantener cada posicion 10-30 s, repetir 3-5 veces | esfuerzo 2-3/10 | material: silla
+                     Motivo: trabaja equilibrio
+
+DIA 6 (60 minutos)
+   [Calentamiento] : Balanceo de brazos y piernas con apoyo
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+                     Motivo: trabaja equilibrio
+   [Principal]     : Subir y bajar escaleras
+                     10 min | de forma continua | esfuerzo 5-6/10 | material: ninguno
+                     Motivo: trabaja resistencia, fortalecimiento muscular
+   [Principal]     : Caminar dentro del agua
+                     20 min | de forma continua | esfuerzo 3-4/10 | material: piscina
+                     Motivo: trabaja resistencia, equilibrio
+   [Principal]     : Boxeo sentado
+                     10 min | de forma continua | esfuerzo 5-6/10 | material: silla
+                     Motivo: trabaja resistencia, fortalecimiento muscular
+   [Enfriamiento]  : Caminar lento para volver a la calma
+                     10 min | bajando el ritmo poco a poco | esfuerzo 2-3/10 | material: ninguno
+                     Motivo: trabaja resistencia
+
+TOTAL SEMANAL: 345 minutos en 6 dias.
+
+===============================================================
+RECOMENDACIONES:
+  - Detenga la sesion si el esfuerzo percibido
+    es elevado o aparecen mareos o falta de aire.
+
+===============================================================
+[OK] T3 SUPERADO (0 errores de verificacion).
+
+
+###############################################################
+>>> EJECUTANDO T4: Patologias especificas (diabetes + artrosis de rodilla)
+###############################################################
+
+===============================================================
+   SISTEMA BASADO EN EL CONOCIMIENTO: EJERCICIO FISICO (>65)
+===============================================================
+
+[FILTRADO] Excluido 'Senderismo suave' por contraindicacion medica.
+[FILTRADO] Excluido 'Estiramiento de cuádriceps con apoyo' por contraindicacion medica.
+[FILTRADO] Excluido 'Caminar de puntillas y de talones' por contraindicacion medica.
+[FILTRADO] Excluido 'Subir y bajar escaleras' por contraindicacion medica.
+[FILTRADO] Excluido 'Subir y bajar un escalón' por contraindicacion medica.
+[FILTRADO] Excluido 'Media sentadilla con apoyo' por contraindicacion medica.
+[FILTRADO] Excluido 'Sentadilla en silla' por contraindicacion medica.
+[FILTRADO] Excluido 'Extensión de tríceps con pesas' por material no disponible.
+[FILTRADO] Excluido 'Flexión de codo con pesas' por material no disponible.
+[FILTRADO] Excluido 'Elevación de brazos por encima de la cabeza con pesas' por material no disponible.
+[FILTRADO] Excluido 'Elevación de brazos con pesas ligeras' por material no disponible.
+[FILTRADO] Catalogo depurado: 57 ejercicios aptos disponibles.
+
+[PLANIFICACION] Programa generado -> Nivel: mejora | Dias/semana: 4 (maximo 4, disponibles 4)
+
+[PLANIFICACION] Rutina semanal de 4 dias ensamblada correctamente.
+
+===============================================================
+          PROGRAMA PERSONALIZADO DE ACTIVIDAD FISICA
+===============================================================
+DATOS DEL USUARIO:
+  - Edad: 72 anos (65-74 anos)
+  - Actividad actual: 3 dias/semana desde hace 8 meses
+  - Esfuerzo percibido: moderado (4-6)
+  - Caidas en el ultimo ano: no | Se agarra al caminar: no | Mareo al levantarse: no
+  - Condiciones: diabetes, artrosis rodilla
+
+PERFIL INFERIDO (abstraccion):
+  - IMC: 28.7 (sobrepeso)
+  - Condiciones consideradas: diabetes, artrosis rodilla
+  - Carga patologica: media
+  - Riesgo de caidas: no
+  - Fragilidad muscular: no
+
+SOLUCION ABSTRACTA (asociacion heuristica):
+  - Nivel del programa: MEJORA
+  - Intensidad maxima: baja | Sesiones: media (hasta 65 min)
+  - Frecuencia: 4 dias/semana, con al menos un dia de descanso
+  - Objetivos, por prioridad: fortalecimiento muscular, resistencia, flexibilidad
+---------------------------------------------------------------
+  - Esfuerzo objetivo en escala 1-10 (3 = muy suave, podria cantar;
+    5 = moderado, podria hablar pero no cantar)
+
+DIA 1 (45 minutos)
+   [Calentamiento] : Círculos de tobillos y muñecas sentado
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+                     Motivo: trabaja flexibilidad; recomendado para artrosis rodilla, diabetes
+   [Principal]     : Bicicleta estática suave
+                     15 min | de forma continua | esfuerzo 3-4/10 | material: bicicleta
+                     Motivo: trabaja resistencia; recomendado para artrosis rodilla, diabetes
+   [Principal]     : Elevación de talones con apoyo
+                     10 min | 2 series de 10-12 repeticiones | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular; recomendado para diabetes
+   [Enfriamiento]  : Estiramiento de pantorrillas en la pared
+                     10 min | mantener cada posicion 10-30 s, repetir 3-5 veces | esfuerzo 2-3/10 | material: ninguno
+                     Motivo: trabaja flexibilidad; recomendado para artrosis rodilla, diabetes
+
+DIA 2 (65 minutos)
+   [Calentamiento] : Marcha suave en el sitio
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: ninguno
+                     Motivo: trabaja resistencia; recomendado para diabetes
+   [Principal]     : Movimientos de Tai Chi con apoyo
+                     15 min | 2 series de 10-12 repeticiones (por lado si es a una pierna) | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja flexibilidad; recomendado para artrosis rodilla
+   [Complementario]: Gimnasia de mantenimiento en grupo
+                     30 min | a ritmo comodo, sin forzar | esfuerzo 3-4/10 | material: ninguno
+                     Motivo: trabaja fortalecimiento muscular, flexibilidad; recomendado para diabetes, artrosis rodilla
+   [Enfriamiento]  : Estiramiento de isquiotibiales sentado
+                     10 min | mantener cada posicion 10-30 s, repetir 3-5 veces | esfuerzo 2-3/10 | material: silla
+                     Motivo: trabaja flexibilidad; recomendado para artrosis rodilla
+
+DIA 3 (45 minutos)
+   [Calentamiento] : Círculos de tobillos y muñecas sentado
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+                     Motivo: trabaja flexibilidad; recomendado para artrosis rodilla, diabetes
+   [Principal]     : Bicicleta estática suave
+                     15 min | de forma continua | esfuerzo 3-4/10 | material: bicicleta
+                     Motivo: trabaja resistencia; recomendado para artrosis rodilla, diabetes
+   [Principal]     : Extensión de rodilla sentado
+                     10 min | 2 series de 10-12 repeticiones | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular; recomendado para artrosis rodilla
+   [Enfriamiento]  : Estiramiento de pantorrillas en la pared
+                     10 min | mantener cada posicion 10-30 s, repetir 3-5 veces | esfuerzo 2-3/10 | material: ninguno
+                     Motivo: trabaja flexibilidad; recomendado para artrosis rodilla, diabetes
+
+DIA 4 (45 minutos)
+   [Calentamiento] : Movilidad articular suave
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: ninguno
+                     Motivo: trabaja flexibilidad; recomendado para artrosis rodilla
+   [Principal]     : Extensión de piernas con banda elástica
+                     10 min | 2 series de 10-12 repeticiones | esfuerzo 3-4/10 | material: banda elastica, silla
+                     Motivo: trabaja fortalecimiento muscular; recomendado para artrosis rodilla
+   [Principal]     : Caminar suave con pausas
+                     15 min | de forma continua | esfuerzo 3-4/10 | material: ninguno
+                     Motivo: trabaja resistencia; recomendado para diabetes
+   [Enfriamiento]  : Estiramiento de isquiotibiales sentado
+                     10 min | mantener cada posicion 10-30 s, repetir 3-5 veces | esfuerzo 2-3/10 | material: silla
+                     Motivo: trabaja flexibilidad; recomendado para artrosis rodilla
+
+TOTAL SEMANAL: 200 minutos en 4 dias.
+
+===============================================================
+RECOMENDACIONES:
+  - Requiere visto bueno medico antes de empezar.
+  - Controlar glucemia antes y despues; llevar azucar de accion rapida.
+  - Detenga la sesion si el esfuerzo percibido
+    es elevado o aparecen mareos o falta de aire.
+
+===============================================================
+[OK] T4 SUPERADO (0 errores de verificacion).
+
+
+###############################################################
+>>> EJECUTANDO T5: Caso complejo (87 anos, bajo peso, multimorbilidad)
+###############################################################
+
+===============================================================
+   SISTEMA BASADO EN EL CONOCIMIENTO: EJERCICIO FISICO (>65)
+===============================================================
+
+[FILTRADO] Excluido 'Tareas domésticas activas' por contraindicacion medica.
+[FILTRADO] Excluido 'Baile de salón' por contraindicacion medica.
+[FILTRADO] Excluido 'Yoga suave' por contraindicacion medica.
+[FILTRADO] Excluido 'Senderismo suave' por contraindicacion medica.
+[FILTRADO] Excluido 'Caminar lento para volver a la calma' por contraindicacion medica.
+[FILTRADO] Excluido 'Estiramiento de espalda sentado' por contraindicacion medica.
+[FILTRADO] Excluido 'Estiramiento de cuádriceps con apoyo' por contraindicacion medica.
+[FILTRADO] Excluido 'Estiramiento de pantorrillas en la pared' por contraindicacion medica.
+[FILTRADO] Excluido 'Tabla de estiramientos de pie' por contraindicacion medica.
+[FILTRADO] Excluido 'Rotación suave de tronco sentado' por contraindicacion medica.
+[FILTRADO] Excluido 'Movimientos de Tai Chi con apoyo' por contraindicacion medica.
+[FILTRADO] Excluido 'Caminar de puntillas y de talones' por contraindicacion medica.
+[FILTRADO] Excluido 'Un pie delante del otro con apoyo' por contraindicacion medica.
+[FILTRADO] Excluido 'Levantarse, caminar tres metros y volver' por contraindicacion medica.
+[FILTRADO] Excluido 'Caminar de lado' por contraindicacion medica.
+[FILTRADO] Excluido 'Transferencia de peso de un pie a otro' por contraindicacion medica.
+[FILTRADO] Excluido 'Apoyo sobre un pie con silla' por contraindicacion medica.
+[FILTRADO] Excluido 'Marcha en el sitio con brazos' por contraindicacion medica.
+[FILTRADO] Excluido 'Subir y bajar escaleras' por contraindicacion medica.
+[FILTRADO] Excluido 'Caminar a paso rápido' por contraindicacion medica.
+[FILTRADO] Excluido 'Caminar suave con pausas' por contraindicacion medica.
+[FILTRADO] Excluido 'Contracción abdominal sentado' por contraindicacion medica.
+[FILTRADO] Excluido 'Subir y bajar un escalón' por contraindicacion medica.
+[FILTRADO] Excluido 'Media sentadilla con apoyo' por contraindicacion medica.
+[FILTRADO] Excluido 'Elevación de brazos por encima de la cabeza con pesas' por contraindicacion medica.
+[FILTRADO] Excluido 'Flexiones contra la pared' por contraindicacion medica.
+[FILTRADO] Excluido 'Elevación lateral de pierna con apoyo' por contraindicacion medica.
+[FILTRADO] Excluido 'Extensión de cadera de pie con apoyo' por contraindicacion medica.
+[FILTRADO] Excluido 'Flexión de cadera de pie con apoyo' por contraindicacion medica.
+[FILTRADO] Excluido 'Flexión de rodilla de pie con apoyo' por contraindicacion medica.
+[FILTRADO] Excluido 'Balanceo de brazos y piernas con apoyo' por contraindicacion medica.
+[FILTRADO] Excluido 'Caminar suave progresivo' por contraindicacion medica.
+[FILTRADO] Excluido 'Paseo social' por contraindicacion medica.
+[FILTRADO] Excluido 'Marcha suave en el sitio' por contraindicacion medica.
+[FILTRADO] Excluido 'Jardinería ligera' por contraindicacion medica.
+[FILTRADO] Excluido 'Elevación de brazos con pesas ligeras' por contraindicacion medica.
+[FILTRADO] Excluido 'Caminar talón-punta' por contraindicacion medica.
+[FILTRADO] Excluido 'Caminar a ritmo moderado' por contraindicacion medica.
+[FILTRADO] Excluido 'Baile suave' por contraindicacion medica.
+[FILTRADO] Excluido 'Natación a ritmo libre' por material no disponible.
+[FILTRADO] Excluido 'Aquagym' por material no disponible.
+[FILTRADO] Excluido 'Caminar dentro del agua' por material no disponible.
+[FILTRADO] Excluido 'Bicicleta estática suave' por material no disponible.
+[FILTRADO] Excluido 'Extensión de tríceps con pesas' por material no disponible.
+[FILTRADO] Excluido 'Flexión de codo con pesas' por material no disponible.
+[FILTRADO] Excluido 'Elevación de brazos por encima de la cabeza con pesas' por material no disponible.
+[FILTRADO] Excluido 'Pedaleo suave en bicicleta estática' por material no disponible.
+[FILTRADO] Excluido 'Natación suave' por material no disponible.
+[FILTRADO] Excluido 'Elevación de brazos con pesas ligeras' por material no disponible.
+[FILTRADO] Excluido 'Bicicleta estática' por material no disponible.
+[FILTRADO] Catalogo depurado: 29 ejercicios aptos disponibles.
+
+[PLANIFICACION] Programa generado -> Nivel: mejora | Dias/semana: 3 (maximo 3, disponibles 5)
+
+[PLANIFICACION] Rutina semanal de 3 dias ensamblada correctamente.
+
+===============================================================
+          PROGRAMA PERSONALIZADO DE ACTIVIDAD FISICA
+===============================================================
+DATOS DEL USUARIO:
+  - Edad: 87 anos (85 anos o mas)
+  - Actividad actual: 2 dias/semana desde hace 10 meses
+  - Esfuerzo percibido: moderado (4-6)
+  - Caidas en el ultimo ano: si | Se agarra al caminar: si | Mareo al levantarse: si
+  - Condiciones: enfermedad cardiovascular, osteoporosis, movilidad reducida
+
+PERFIL INFERIDO (abstraccion):
+  - IMC: 17.7 (bajo peso)
+  - Condiciones consideradas: enfermedad cardiovascular, osteoporosis, movilidad reducida, riesgo caidas
+  - Carga patologica: alta
+  - Riesgo de caidas: ALTO (dos o mas factores)
+  - Fragilidad muscular: si
+
+SOLUCION ABSTRACTA (asociacion heuristica):
+  - Nivel del programa: MEJORA
+  - Intensidad maxima: baja | Sesiones: corta (hasta 35 min)
+  - Frecuencia: 3 dias/semana, con al menos un dia de descanso
+  - Objetivos, por prioridad: equilibrio, fortalecimiento muscular
+---------------------------------------------------------------
+  - Esfuerzo objetivo en escala 1-10 (3 = muy suave, podria cantar;
+    5 = moderado, podria hablar pero no cantar)
+
+DIA 1 (30 minutos)
+   [Calentamiento] : Marcha sentada
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+                     Motivo: recomendado para movilidad reducida, riesgo caidas
+   [Principal]     : Elevación de talones con apoyo
+                     10 min | 2 series de 10-12 repeticiones | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular, equilibrio; recomendado para osteoporosis, riesgo caidas
+   [Enfriamiento]  : Relajación muscular progresiva sentado
+                     10 min | a ritmo lento, respirando profundamente | esfuerzo 2-3/10 | material: silla
+                     Motivo: recomendado para enfermedad cardiovascular, movilidad reducida
+
+DIA 2 (30 minutos)
+   [Calentamiento] : Movilidad de hombros y cuello sentado
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+                     Motivo: recomendado para movilidad reducida, riesgo caidas
+   [Principal]     : Equilibrio con apoyo en silla
+                     10 min | 2 series de 10-12 repeticiones (por lado si es a una pierna) | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja equilibrio; recomendado para movilidad reducida, riesgo caidas
+   [Enfriamiento]  : Estiramiento de piernas sentado
+                     10 min | mantener cada posicion 10-30 s, repetir 3-5 veces | esfuerzo 2-3/10 | material: silla
+                     Motivo: recomendado para movilidad reducida
+
+DIA 3 (30 minutos)
+   [Calentamiento] : Marcha sentada
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+                     Motivo: recomendado para movilidad reducida, riesgo caidas
+   [Principal]     : Elevación de talones con apoyo
+                     10 min | 2 series de 10-12 repeticiones | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular, equilibrio; recomendado para osteoporosis, riesgo caidas
+   [Enfriamiento]  : Relajación muscular progresiva sentado
+                     10 min | a ritmo lento, respirando profundamente | esfuerzo 2-3/10 | material: silla
+                     Motivo: recomendado para enfermedad cardiovascular, movilidad reducida
+
+TOTAL SEMANAL: 90 minutos en 3 dias.
+
+===============================================================
+RECOMENDACIONES:
+  - Requiere visto bueno medico antes de empezar.
+  - Levantese en dos tiempos (sentado unos segundos antes de ponerse de pie),
+    no omita nunca la vuelta a la calma y beba agua durante la sesion.
+  - Detenga la sesion si el esfuerzo percibido
+    es elevado o aparecen mareos o falta de aire.
+
+===============================================================
+[OK] T5 SUPERADO (0 errores de verificacion).
+
+
+###############################################################
+>>> EJECUTANDO T6: Informacion implicita (IMC >= 35, Borg 7, riesgo alto sin caidas)
+###############################################################
+
+===============================================================
+   SISTEMA BASADO EN EL CONOCIMIENTO: EJERCICIO FISICO (>65)
+===============================================================
+
+[FILTRADO] Excluido 'Baile de salón' por contraindicacion medica.
+[FILTRADO] Excluido 'Yoga suave' por contraindicacion medica.
+[FILTRADO] Excluido 'Senderismo suave' por contraindicacion medica.
+[FILTRADO] Excluido 'Estiramiento de cuádriceps con apoyo' por contraindicacion medica.
+[FILTRADO] Excluido 'Caminar de puntillas y de talones' por contraindicacion medica.
+[FILTRADO] Excluido 'Caminar de lado' por contraindicacion medica.
+[FILTRADO] Excluido 'Subir y bajar escaleras' por contraindicacion medica.
+[FILTRADO] Excluido 'Subir y bajar un escalón' por contraindicacion medica.
+[FILTRADO] Excluido 'Baile suave' por contraindicacion medica.
+[FILTRADO] Excluido 'Bicicleta estática suave' por material no disponible.
+[FILTRADO] Excluido 'Empuje de pecho con banda elástica' por material no disponible.
+[FILTRADO] Excluido 'Extensión de piernas con banda elástica' por material no disponible.
+[FILTRADO] Excluido 'Remo con banda elástica sentado' por material no disponible.
+[FILTRADO] Excluido 'Pedaleo suave en bicicleta estática' por material no disponible.
+[FILTRADO] Excluido 'Bicicleta estática' por material no disponible.
+[FILTRADO] Excluido 'Fortalecimiento de espalda con banda elástica' por material no disponible.
+[FILTRADO] Catalogo depurado: 45 ejercicios aptos disponibles.
+
+[PLANIFICACION] Programa generado -> Nivel: inicial | Dias/semana: 3 (maximo 3, disponibles 5)
+
+[PLANIFICACION] Rutina semanal de 3 dias ensamblada correctamente.
+
+===============================================================
+          PROGRAMA PERSONALIZADO DE ACTIVIDAD FISICA
+===============================================================
+DATOS DEL USUARIO:
+  - Edad: 71 anos (65-74 anos)
+  - Actividad actual: 4 dias/semana desde hace 12 meses
+  - Esfuerzo percibido: elevado (7-10)
+  - Caidas en el ultimo ano: no | Se agarra al caminar: si | Mareo al levantarse: si
+  - Condiciones: obesidad
+
+PERFIL INFERIDO (abstraccion):
+  - IMC: 36.0 (obesidad severa)
+  - Condiciones consideradas: obesidad, riesgo caidas
+  - Carga patologica: baja
+  - Riesgo de caidas: ALTO (dos o mas factores)
+  - Fragilidad muscular: si
+
+SOLUCION ABSTRACTA (asociacion heuristica):
+  - Nivel del programa: INICIAL
+  - Intensidad maxima: baja | Sesiones: corta (hasta 35 min)
+  - Frecuencia: 3 dias/semana, con al menos un dia de descanso
+  - Objetivos, por prioridad: equilibrio, fortalecimiento muscular
+---------------------------------------------------------------
+  - Esfuerzo objetivo en escala 1-10 (3 = muy suave, podria cantar;
+    5 = moderado, podria hablar pero no cantar)
+
+DIA 1 (30 minutos)
+   [Calentamiento] : Marcha sentada
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+                     Motivo: recomendado para riesgo caidas, obesidad
+   [Principal]     : Elevación de talones con apoyo
+                     10 min | 1 serie de 10-15 repeticiones | esfuerzo 3/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular, equilibrio; recomendado para riesgo caidas
+   [Enfriamiento]  : Estiramiento de piernas sentado
+                     10 min | mantener cada posicion 10-30 s, repetir 3-5 veces | esfuerzo 2-3/10 | material: silla
+
+DIA 2 (30 minutos)
+   [Calentamiento] : Balanceo de brazos y piernas con apoyo
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+                     Motivo: trabaja equilibrio; recomendado para riesgo caidas
+   [Principal]     : Flexión de rodilla de pie con apoyo
+                     10 min | 1 serie de 10-15 repeticiones | esfuerzo 3/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular, equilibrio; recomendado para riesgo caidas
+   [Enfriamiento]  : Respiración y relajación
+                     10 min | a ritmo lento, respirando profundamente | esfuerzo 2-3/10 | material: ninguno
+
+DIA 3 (30 minutos)
+   [Calentamiento] : Marcha sentada
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+                     Motivo: recomendado para riesgo caidas, obesidad
+   [Principal]     : Flexión de cadera de pie con apoyo
+                     10 min | 1 serie de 10-15 repeticiones | esfuerzo 3/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular, equilibrio; recomendado para riesgo caidas
+   [Enfriamiento]  : Estiramiento de pantorrillas en la pared
+                     10 min | mantener cada posicion 10-30 s, repetir 3-5 veces | esfuerzo 2-3/10 | material: ninguno
+
+TOTAL SEMANAL: 90 minutos en 3 dias.
+
+===============================================================
+RECOMENDACIONES:
+  - Requiere visto bueno medico antes de empezar.
+  - Levantese en dos tiempos (sentado unos segundos antes de ponerse de pie),
+    no omita nunca la vuelta a la calma y beba agua durante la sesion.
+  - Detenga la sesion si el esfuerzo percibido
+    es elevado o aparecen mareos o falta de aire.
+
+===============================================================
+[OK] T6 SUPERADO (0 errores de verificacion).
+
+
+###############################################################
+>>> EJECUTANDO T7: Contraste A (5 meses de actividad + osteoporosis -> mejora)
+###############################################################
+
+===============================================================
+   SISTEMA BASADO EN EL CONOCIMIENTO: EJERCICIO FISICO (>65)
+===============================================================
+
+[FILTRADO] Excluido 'Baile de salón' por contraindicacion medica.
+[FILTRADO] Excluido 'Yoga suave' por contraindicacion medica.
+[FILTRADO] Excluido 'Senderismo suave' por contraindicacion medica.
+[FILTRADO] Excluido 'Estiramiento de espalda sentado' por contraindicacion medica.
+[FILTRADO] Excluido 'Estiramiento de cuádriceps con apoyo' por contraindicacion medica.
+[FILTRADO] Excluido 'Rotación suave de tronco sentado' por contraindicacion medica.
+[FILTRADO] Excluido 'Caminar de puntillas y de talones' por contraindicacion medica.
+[FILTRADO] Excluido 'Caminar de lado' por contraindicacion medica.
+[FILTRADO] Excluido 'Subir y bajar escaleras' por contraindicacion medica.
+[FILTRADO] Excluido 'Contracción abdominal sentado' por contraindicacion medica.
+[FILTRADO] Excluido 'Subir y bajar un escalón' por contraindicacion medica.
+[FILTRADO] Excluido 'Jardinería ligera' por contraindicacion medica.
+[FILTRADO] Excluido 'Baile suave' por contraindicacion medica.
+[FILTRADO] Excluido 'Natación a ritmo libre' por material no disponible.
+[FILTRADO] Excluido 'Aquagym' por material no disponible.
+[FILTRADO] Excluido 'Caminar dentro del agua' por material no disponible.
+[FILTRADO] Excluido 'Bicicleta estática suave' por material no disponible.
+[FILTRADO] Excluido 'Pedaleo suave en bicicleta estática' por material no disponible.
+[FILTRADO] Excluido 'Natación suave' por material no disponible.
+[FILTRADO] Excluido 'Bicicleta estática' por material no disponible.
+[FILTRADO] Catalogo depurado: 58 ejercicios aptos disponibles.
+
+[PLANIFICACION] Programa generado -> Nivel: mejora | Dias/semana: 5 (maximo 5, disponibles 5)
+
+[PLANIFICACION] Rutina semanal de 5 dias ensamblada correctamente.
+
+===============================================================
+          PROGRAMA PERSONALIZADO DE ACTIVIDAD FISICA
+===============================================================
+DATOS DEL USUARIO:
+  - Edad: 70 anos (65-74 anos)
+  - Actividad actual: 4 dias/semana desde hace 5 meses
+  - Esfuerzo percibido: minimo (1-3)
+  - Caidas en el ultimo ano: no | Se agarra al caminar: no | Mareo al levantarse: no
+  - Condiciones: osteoporosis
+
+PERFIL INFERIDO (abstraccion):
+  - IMC: 24.2 (normopeso)
+  - Condiciones consideradas: osteoporosis, riesgo caidas
+  - Carga patologica: baja
+  - Riesgo de caidas: si
+  - Fragilidad muscular: no
+
+SOLUCION ABSTRACTA (asociacion heuristica):
+  - Nivel del programa: MEJORA
+  - Intensidad maxima: moderada | Sesiones: media (hasta 65 min)
+  - Frecuencia: 5 dias/semana, con al menos un dia de descanso
+  - Objetivos, por prioridad: equilibrio, fortalecimiento muscular, resistencia
+---------------------------------------------------------------
+  - Esfuerzo objetivo en escala 1-10 (3 = muy suave, podria cantar;
+    5 = moderado, podria hablar pero no cantar)
+
+DIA 1 (45 minutos)
+   [Calentamiento] : Marcha sentada
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+                     Motivo: trabaja resistencia; recomendado para riesgo caidas
+   [Principal]     : Elevación de talones con apoyo
+                     10 min | 2 series de 10-12 repeticiones | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular, equilibrio; recomendado para osteoporosis, riesgo caidas
+   [Principal]     : Marcha sentada con brazos
+                     15 min | de forma continua | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja resistencia; recomendado para riesgo caidas
+   [Enfriamiento]  : Caminar lento para volver a la calma
+                     10 min | bajando el ritmo poco a poco | esfuerzo 2-3/10 | material: ninguno
+                     Motivo: trabaja resistencia
+
+DIA 2 (60 minutos)
+   [Calentamiento] : Balanceo de brazos y piernas con apoyo
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+                     Motivo: trabaja equilibrio; recomendado para riesgo caidas
+   [Principal]     : Flexión de rodilla de pie con apoyo
+                     10 min | 2 series de 10-12 repeticiones | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular, equilibrio; recomendado para riesgo caidas, osteoporosis
+   [Complementario]: Tai Chi suave
+                     30 min | a ritmo comodo, sin forzar | esfuerzo 3-4/10 | material: ninguno
+                     Motivo: trabaja equilibrio; recomendado para riesgo caidas
+   [Enfriamiento]  : Estiramiento de piernas sentado
+                     10 min | mantener cada posicion 10-30 s, repetir 3-5 veces | esfuerzo 2-3/10 | material: silla
+
+DIA 3 (40 minutos)
+   [Calentamiento] : Marcha sentada
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+                     Motivo: trabaja resistencia; recomendado para riesgo caidas
+   [Principal]     : Elevación lateral de pierna con apoyo
+                     10 min | 2 series de 10-12 repeticiones | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular, equilibrio; recomendado para riesgo caidas, osteoporosis
+   [Principal]     : Levantarse, caminar tres metros y volver
+                     10 min | 2 series de 10-12 repeticiones (por lado si es a una pierna) | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja equilibrio, fortalecimiento muscular; recomendado para riesgo caidas, osteoporosis
+   [Enfriamiento]  : Caminar lento para volver a la calma
+                     10 min | bajando el ritmo poco a poco | esfuerzo 2-3/10 | material: ninguno
+                     Motivo: trabaja resistencia
+
+DIA 4 (40 minutos)
+   [Calentamiento] : Balanceo de brazos y piernas con apoyo
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+                     Motivo: trabaja equilibrio; recomendado para riesgo caidas
+   [Principal]     : Flexión de rodilla de pie con apoyo
+                     10 min | 2 series de 10-12 repeticiones | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular, equilibrio; recomendado para riesgo caidas, osteoporosis
+   [Principal]     : Elevación de talones con apoyo
+                     10 min | 2 series de 10-12 repeticiones | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular, equilibrio; recomendado para osteoporosis, riesgo caidas
+   [Enfriamiento]  : Respiración y relajación
+                     10 min | a ritmo lento, respirando profundamente | esfuerzo 2-3/10 | material: ninguno
+
+DIA 5 (40 minutos)
+   [Calentamiento] : Marcha sentada
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+                     Motivo: trabaja resistencia; recomendado para riesgo caidas
+   [Principal]     : Levantarse, caminar tres metros y volver
+                     10 min | 2 series de 10-12 repeticiones (por lado si es a una pierna) | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja equilibrio, fortalecimiento muscular; recomendado para riesgo caidas, osteoporosis
+   [Principal]     : Elevación lateral de pierna con apoyo
+                     10 min | 2 series de 10-12 repeticiones | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular, equilibrio; recomendado para riesgo caidas, osteoporosis
+   [Enfriamiento]  : Caminar lento para volver a la calma
+                     10 min | bajando el ritmo poco a poco | esfuerzo 2-3/10 | material: ninguno
+                     Motivo: trabaja resistencia
+
+TOTAL SEMANAL: 225 minutos en 5 dias.
+
+===============================================================
+RECOMENDACIONES:
+  - Detenga la sesion si el esfuerzo percibido
+    es elevado o aparecen mareos o falta de aire.
+
+===============================================================
+[OK] T7 SUPERADO (0 errores de verificacion).
+
+
+###############################################################
+>>> EJECUTANDO T8: Contraste B (6 meses de actividad + osteoporosis -> mantenimiento)
+###############################################################
+
+===============================================================
+   SISTEMA BASADO EN EL CONOCIMIENTO: EJERCICIO FISICO (>65)
+===============================================================
+
+[FILTRADO] Excluido 'Baile de salón' por contraindicacion medica.
+[FILTRADO] Excluido 'Yoga suave' por contraindicacion medica.
+[FILTRADO] Excluido 'Senderismo suave' por contraindicacion medica.
+[FILTRADO] Excluido 'Estiramiento de espalda sentado' por contraindicacion medica.
+[FILTRADO] Excluido 'Estiramiento de cuádriceps con apoyo' por contraindicacion medica.
+[FILTRADO] Excluido 'Rotación suave de tronco sentado' por contraindicacion medica.
+[FILTRADO] Excluido 'Caminar de puntillas y de talones' por contraindicacion medica.
+[FILTRADO] Excluido 'Caminar de lado' por contraindicacion medica.
+[FILTRADO] Excluido 'Subir y bajar escaleras' por contraindicacion medica.
+[FILTRADO] Excluido 'Contracción abdominal sentado' por contraindicacion medica.
+[FILTRADO] Excluido 'Subir y bajar un escalón' por contraindicacion medica.
+[FILTRADO] Excluido 'Jardinería ligera' por contraindicacion medica.
+[FILTRADO] Excluido 'Baile suave' por contraindicacion medica.
+[FILTRADO] Excluido 'Natación a ritmo libre' por material no disponible.
+[FILTRADO] Excluido 'Aquagym' por material no disponible.
+[FILTRADO] Excluido 'Caminar dentro del agua' por material no disponible.
+[FILTRADO] Excluido 'Bicicleta estática suave' por material no disponible.
+[FILTRADO] Excluido 'Pedaleo suave en bicicleta estática' por material no disponible.
+[FILTRADO] Excluido 'Natación suave' por material no disponible.
+[FILTRADO] Excluido 'Bicicleta estática' por material no disponible.
+[FILTRADO] Catalogo depurado: 60 ejercicios aptos disponibles.
+
+[PLANIFICACION] Programa generado -> Nivel: mantenimiento | Dias/semana: 5 (maximo 5, disponibles 5)
+
+[PLANIFICACION] Rutina semanal de 5 dias ensamblada correctamente.
+
+===============================================================
+          PROGRAMA PERSONALIZADO DE ACTIVIDAD FISICA
+===============================================================
+DATOS DEL USUARIO:
+  - Edad: 70 anos (65-74 anos)
+  - Actividad actual: 4 dias/semana desde hace 6 meses
+  - Esfuerzo percibido: minimo (1-3)
+  - Caidas en el ultimo ano: no | Se agarra al caminar: no | Mareo al levantarse: no
+  - Condiciones: osteoporosis
+
+PERFIL INFERIDO (abstraccion):
+  - IMC: 24.2 (normopeso)
+  - Condiciones consideradas: osteoporosis, riesgo caidas
+  - Carga patologica: baja
+  - Riesgo de caidas: si
+  - Fragilidad muscular: no
+
+SOLUCION ABSTRACTA (asociacion heuristica):
+  - Nivel del programa: MANTENIMIENTO
+  - Intensidad maxima: moderada | Sesiones: media (hasta 65 min)
+  - Frecuencia: 5 dias/semana, con al menos un dia de descanso
+  - Objetivos, por prioridad: equilibrio, fortalecimiento muscular, resistencia
+---------------------------------------------------------------
+  - Esfuerzo objetivo en escala 1-10 (3 = muy suave, podria cantar;
+    5 = moderado, podria hablar pero no cantar)
+
+DIA 1 (45 minutos)
+   [Calentamiento] : Marcha sentada
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+                     Motivo: trabaja resistencia; recomendado para riesgo caidas
+   [Principal]     : Elevación de talones con apoyo
+                     10 min | 2-3 series de 8-12 repeticiones | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular, equilibrio; recomendado para osteoporosis, riesgo caidas
+   [Principal]     : Marcha sentada con brazos
+                     15 min | de forma continua | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja resistencia; recomendado para riesgo caidas
+   [Enfriamiento]  : Caminar lento para volver a la calma
+                     10 min | bajando el ritmo poco a poco | esfuerzo 2-3/10 | material: ninguno
+                     Motivo: trabaja resistencia
+
+DIA 2 (60 minutos)
+   [Calentamiento] : Balanceo de brazos y piernas con apoyo
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+                     Motivo: trabaja equilibrio; recomendado para riesgo caidas
+   [Principal]     : Flexión de rodilla de pie con apoyo
+                     10 min | 2-3 series de 8-12 repeticiones | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular, equilibrio; recomendado para riesgo caidas, osteoporosis
+   [Complementario]: Tai Chi suave
+                     30 min | a ritmo comodo, sin forzar | esfuerzo 3-4/10 | material: ninguno
+                     Motivo: trabaja equilibrio; recomendado para riesgo caidas
+   [Enfriamiento]  : Estiramiento de piernas sentado
+                     10 min | mantener cada posicion 10-30 s, repetir 3-5 veces | esfuerzo 2-3/10 | material: silla
+
+DIA 3 (40 minutos)
+   [Calentamiento] : Marcha sentada
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+                     Motivo: trabaja resistencia; recomendado para riesgo caidas
+   [Principal]     : Elevación lateral de pierna con apoyo
+                     10 min | 2-3 series de 8-12 repeticiones | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular, equilibrio; recomendado para riesgo caidas, osteoporosis
+   [Principal]     : Levantarse, caminar tres metros y volver
+                     10 min | 2 series de 12-15 repeticiones (por lado si es a una pierna) | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja equilibrio, fortalecimiento muscular; recomendado para riesgo caidas, osteoporosis
+   [Enfriamiento]  : Caminar lento para volver a la calma
+                     10 min | bajando el ritmo poco a poco | esfuerzo 2-3/10 | material: ninguno
+                     Motivo: trabaja resistencia
+
+DIA 4 (60 minutos)
+   [Calentamiento] : Balanceo de brazos y piernas con apoyo
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+                     Motivo: trabaja equilibrio; recomendado para riesgo caidas
+   [Principal]     : Flexión de rodilla de pie con apoyo
+                     10 min | 2-3 series de 8-12 repeticiones | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular, equilibrio; recomendado para riesgo caidas, osteoporosis
+   [Complementario]: Pilates en silla
+                     30 min | a ritmo comodo, sin forzar | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular; recomendado para osteoporosis
+   [Enfriamiento]  : Respiración y relajación
+                     10 min | a ritmo lento, respirando profundamente | esfuerzo 2-3/10 | material: ninguno
+
+DIA 5 (40 minutos)
+   [Calentamiento] : Marcha sentada
+                     10 min | movimientos suaves y continuos | esfuerzo 2-3/10 | material: silla
+                     Motivo: trabaja resistencia; recomendado para riesgo caidas
+   [Principal]     : Levantarse, caminar tres metros y volver
+                     10 min | 2 series de 12-15 repeticiones (por lado si es a una pierna) | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja equilibrio, fortalecimiento muscular; recomendado para riesgo caidas, osteoporosis
+   [Principal]     : Elevación lateral de pierna con apoyo
+                     10 min | 2-3 series de 8-12 repeticiones | esfuerzo 3-4/10 | material: silla
+                     Motivo: trabaja fortalecimiento muscular, equilibrio; recomendado para riesgo caidas, osteoporosis
+   [Enfriamiento]  : Caminar lento para volver a la calma
+                     10 min | bajando el ritmo poco a poco | esfuerzo 2-3/10 | material: ninguno
+                     Motivo: trabaja resistencia
+
+TOTAL SEMANAL: 245 minutos en 5 dias.
+
+===============================================================
+RECOMENDACIONES:
+  - Detenga la sesion si el esfuerzo percibido
+    es elevado o aparecen mareos o falta de aire.
+
+===============================================================
+[OK] T8 SUPERADO (0 errores de verificacion).
+
+===============================================================
+RESUMEN BATERIA DE PRUEBAS: 8 SUPERADAS | 0 FALLIDAS
+===============================================================
+CLIPS> (dribble-off)(dribble-off)
