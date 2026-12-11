@@ -1,0 +1,21 @@
+if (nivel == inicial or edad >= 80 or borg >= 14)
+	nivel = inicial
+	intensidad-max = baja
+	duracion = 30-40
+
+if (edad <80 and nivel == mejora and borg < 14)
+	nivel = mejora
+	intensidad-max = moderada
+	duracion 45-75
+
+if (edad < 80 and nivel == mantenimiento and borg < 14)
+	nivel = mantenimiento
+	intensidad-max = moderada
+	duracion 50-90
+
+------------------------------------------
+
+if (riesgo_caidas)
+	objetivos.add(equilibrio)
+
+if (diabetes or obesidad or

@@ -223,7 +223,7 @@
 ;;; A3. carga_patologica
 ;;; 0-1 -> baja | 2-3 -> media | >=4 -> alta
 (deffunction puntos-patologia (?p)
-   (switch ?p
+   (switch (instance-name-to-symbol ?p)
       (case enfermedad_cardiovascular then 3)
       (case diabetes                  then 2)
       (case problema_respiratorio     then 2)
@@ -332,7 +332,7 @@
                            (escala-borg ?nb&~"")
                            (fragilidad-muscular FALSE))
    (test (or (eq ?ge "muy_avanzada")
-             (member$ [problema_respiratorio] $?conds)
+             (member$ [movilidad_reducida] $?conds)
              (eq ?nb "esfuerzo_elevado")
              (and (eq ?ge "avanzada") (eq ?nf "inicial"))))
    =>
@@ -355,7 +355,7 @@
          )
    (test (or (eq ?c TRUE)
              (eq ?ge "muy_avanzada")
-             (member$ [mobilidad_reducida] $?conds)
+             (member$ [movilidad_reducida] $?conds)
              (and ?fm ?la)
              (and (eq ?nb "esfuerzo_elevado") (neq ?ge "avanzada_ligera")))
          )
@@ -383,9 +383,9 @@
 (defrule ABSTRACCION::A9-condiciones-activas-riesgo-caidas
    (declare (salience 10))
    ?p <- (perfil-abstracto (condiciones-activas $?conds) (riesgo-caidas TRUE))
-   (test (not (member$ [equilibrio] $?conds)))
+   (test (not (member$ [riesgo_caidas] $?conds)))
    =>
-   (modify ?p (condiciones-activas (create$ $?conds [equilibrio])))
+   (modify ?p (condiciones-activas (create$ $?conds [riesgo_caidas])))
 )
 
 
@@ -561,14 +561,16 @@
 
 (defrule CH::CH5-objetivo-fortalecimiento-muscular
    (declare (salience 30))
+   (not (recortado))
    ?pr <- (object (is-a Programa) (tiene_objetivo $?objs))
-   (test (not (member$ [fortalecimiento-muscular] $?objs)))
+   (test (not (member$ [fortalecimiento_muscular] $?objs)))
    =>
-   (modify-instance ?pr (tiene_objetivo (create$ ?objs [fortalecimiento-muscular])))
+   (modify-instance ?pr (tiene_objetivo (create$ ?objs [fortalecimiento_muscular])))
 )
 
 (defrule CH::CH5-objetivo-equilibrio-prevencion
    (declare (salience 40))
+   (not (recortado))
    ?pr <- (object (is-a Programa) (tiene_objetivo $?objs))
    (perfil-abstracto (riesgo-caidas ?rca)
                      (condiciones-activas $?conds)
@@ -583,6 +585,7 @@
 
 (defrule CH::CH5-objetivo-resistencia
    (declare (salience 20))
+   (not (recortado))
    ?pr <- (object (is-a Programa) (tiene_objetivo $?objs))
    (perfil-abstracto (nivel-forma ?niv&~"")
                      (riesgo-cardiometabolico ?rcm)
@@ -599,6 +602,7 @@
 
 (defrule CH::CH5-objetivo-equilibrio-mantenimiento
    (declare (salience 10))
+   (not (recortado))
    ?pr <- (object (is-a Programa) (tiene_objetivo $?objs))
    (perfil-abstracto (nivel-forma ?niv&~""))
    (test (and (eq ?niv "mantenimiento")
@@ -612,6 +616,7 @@
 
 (defrule CH::CH5-objetivo-flexibilidad
    (declare (salience 0))
+   (not (recortado))
    ?pr <- (object (is-a Programa) (tiene_objetivo $?objs))
    (perfil-abstracto (limitacion-articular ?la)
                      (grupo-edad ?ge&~"")
@@ -638,6 +643,7 @@
               (> (length$ $?objs) 2)))
    =>
    (modify-instance ?pr (tiene_objetivo (subseq$ $?objs 1 2)))
+   (assert (recortado))
 )
 
 (defrule CH::CH5-recortar-objetivos-general
@@ -646,6 +652,7 @@
    (test (> (length$ $?objs) 3))
    =>
    (modify-instance ?pr (tiene_objetivo (subseq$ $?objs 1 3)))
+   (assert (recortado))
 )
 
 
@@ -758,7 +765,7 @@
 
    ;; 2. Poda por intensidad máxima permitida
    (test (and   (<= (ord-intensidad ?int) (ord-intensidad ?imax))
-               (or   (not (member$ [riesgo-caidas] $?conds))
+               (or   (not (member$ [riesgo_caidas] $?conds))
                      (not (member$ [equilibrio] $?objs-ej))
                      (eq ?int "baja")
                )
@@ -766,7 +773,7 @@
    )
    ;; 3. Poda por nivel mínimo exigido
    (test (<= (ord-nivel ?nmin) (ord-nivel ?niv)))
-   (not (ejercicio-candidato (ejercicio ?ej)))
+   (not (ejercicio-candidato (nombre ?nom)))
    =>
    ;; Evaluación heurística de afinidad terapéutica
    (bind ?bonus-cond (* 15 (contar-coincidencias $?recom $?conds)))
@@ -776,7 +783,7 @@
 
 
    (assert (ejercicio-candidato
-              (ejercicio ?ej)
+              (ejercicio (instance-name ?ej))
               (nombre ?nom)
               (fase ?fase)
               (duracion ?dur)
@@ -821,7 +828,7 @@
                   (nivel_programa ?niv)
             )
    =>
-   (modify ?pr (num_dias (min ?mx ?disp)) (duracion_final (tope-total ?ds)))
+   (modify-instance ?pr (num_dias (min ?mx ?disp)))
    (println "[ABSTRACCION] Programa generado -> Nivel: " ?niv " | Dias/semana: " (min ?mx ?disp) crlf)
 )
 
@@ -1112,7 +1119,7 @@
    (println "Requiere visto bueno médico antes de empezar.")
 )
 
-(defrule SALIDA::advertencia-ok-medico
+(defrule SALIDA::advertencia-glucemia
    (declare (salience 0))
    (object (is-a Usuario)
            (padece_de $?conds))

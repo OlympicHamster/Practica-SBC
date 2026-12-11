@@ -1,0 +1,173 @@
+Dependencias de orden en la fase 1: calcula limitacion_articular y nivel_forma antes de fragilidad_muscular, y fragilidad_muscular antes de riesgo_caidas.
+
+
+
+
+FASE 1. Abstracción -------------------------------------------------------------------------------------------------------
+
+A1. grupo_edad
+	65-74 → avanzada_ligera
+	75-84 → avanzada
+	≥85 → muy_avanzada
+
+A2. nivel_borg ;; Un esfuerzo alto caminando a ritmo normal indica baja capacidad funcional.
+	1-3 → esfuerzo_minimo
+	4-6 → esfuerzo_moderado
+	7-10 → esfuerzo_elevado
+
+A3. carga_patologica
+	Acumulación de puntos por patología:
+	Patología			     					Puntos
+	Enfermedad cardiovascular						3
+	Diabetes, problema respiratorio, movilidad reducida			2
+	Hipertensión, obesidad, osteoporosis, artrosis rodilla, dolor lumbar	1
+
+	0-1 → baja
+	2-3 → media
+	≥4 → alta
+
+A4. nivel_forma (ajuste de coherencia)
+	SI nivel_borg = esfuerzo_elevado → nivel_forma = inicial, aunque el usuario declare otro.
+	En el resto de casos se mantiene lo declarado.
+
+A5. limitacion_articular 
+	= padeceDe contiene alguna o más entre (artrosis rodilla, dolor lumbar, movilidad reducida)
+                
+
+A6. riesgo_cardiometabolico 
+	= padeceDe contiene alguna o más entre (diabetes, cardiovascular, hipertensión, obesidad)
+
+A7. fragilidad_muscular 
+	= verdadero si se cumple alguna:
+		grupo_edad = muy_avanzada
+		padeceDe contiene (Problema respiratorio)
+		nivel_borg = esfuerzo_elevado
+		grupo_edad = avanzada ∧ nivel_forma = inicial
+
+A8. riesgo_caidas 
+	= verdadero si se cumple alguna:
+		caídas = sí
+		grupo_edad = muy_avanzada
+		padeceDe contiene 9
+		fragilidad_muscular ∧ limitacion_articular
+		nivel_borg = esfuerzo_elevado ∧ grupo_edad ≠ avanzada_ligera
+
+A9. condiciones_activas ;;conjunto de instancias que se comparan con contraindicado_para y recomendado_para:
+
+	una por cada número de padeceDe: 1 → diabetes, 2 → enfermedad_cardiovascular, 3 → hipertension, 4 → obesidad, 5 → osteoporosis, 6 → problema_respiratorio, 7 → artrosis_rodilla, 8 → dolor_lumbar, 9 → movilidad_reducida
+	riesgo_caidas, si riesgo_caidas = verdadero
+
+
+
+
+
+FASE 2. Clasificación heurística (solo datos abstractos) -----------------------------------------------------
+
+CH1. nivel_programa 
+	= nivel_forma (ya ajustado en A3).
+
+CH2. intensidadMaxima	;;Equivalencia con la escala de esfuerzo: baja = esfuerzo percibido 3-4; moderada = 5-6. Nunca se prescribe ≥7.
+	= baja si se cumple alguna:
+
+	carga_patologica = alta
+	nivel_borg = esfuerzo_elevado
+	grupo_edad = muy_avanzada
+	padeceDe contiene 6 ∧ nivel_borg ≠ esfuerzo_minimo
+	carga_patologica = media ∧ riesgo_cardiometabolico ∧ nivel_borg = esfuerzo_moderado
+	nivel_programa = inicial ∧ (nivel_borg ≠ esfuerzo_minimo ∨ carga_patologica ≠ baja ∨ riesgo_caidas)
+
+	= moderada en cualquier otro caso.
+
+
+CH3. duracionSesion
+	corta si carga_patologica = alta ∨ nivel_borg = esfuerzo_elevado ∨ grupo_edad = muy_avanzada ∨ (padece de contiene (enfermedad respiratoria) ∧ nivel_borg ≠ esfuerzo_minimo)
+	larga si nivel_programa ≠ inicial ∧ nivel_borg = esfuerzo_minimo ∧ carga_patologica = baja ∧ grupo_edad = avanzada_ligera ∧ ¬riesgo_caidas
+	media en el resto.
+
+CH4. diasMaximos = 
+	3 si carga_patologica = alta ∨ grupo_edad = muy_avanzada ∨ nivel_borg = esfuerzo_elevado
+	4 si no se da lo anterior y (nivel_programa = inicial ∨ carga_patologica = media ∨ grupo_edad = avanzada)
+	5 en el resto.
+
+CH5. objetivos
+
+	O1: siempre fortalecimiento_muscular.
+	O2: equilibrio si padeceDe(5) ∨ riesgo_caidas ∨ nivel_programa = mantenimiento.
+	O3: resistencia si riesgo_cardiometabolico ∨ nivel_programa ≠ inicial.
+	O4: flexibilidad si limitacion_articular ∨ grupo_edad ≠ avanzada_ligera ∨ nivel_programa = mantenimiento.
+
+	Tope: máximo 3 objetivos (2 si duracionSesion = corta). Prioridad para recortar: equilibrio (si riesgo_caidas o osteoporosis) > fortalecimiento > resistencia > flexibilidad. La flexibilidad no se pierde, porque siempre va integrada en el enfriamiento (R5).
+
+
+
+
+
+FASE 3. Refinamiento ----------------------------------------------------------------------------------------------------------
+
+las q he pillado
+- ejercicio valido si
+	- no supera imax
+	- no supera nivel
+	- si es de equilibrio y el usuario tiene riesgo-caidas, debe ser intesidad baja
+
+-dias-final = min(dispoibilidad, num-dias-max)
+
+R0. Avisos de seguridad (se imprimen junto a la prescripción)
+	Si padeceDe contiene 2 ∨ 1, o nivel_borg = esfuerzo_elevado, o caídas = sí → "Requiere visto bueno médico antes de empezar".
+	Si padeceDe contiene 1 → "Controlar glucemia antes y después; llevar azúcar de acción rápida".
+	Siempre: parar si hay dolor torácico, mareo, falta de aire desproporcionada o dolor articular agudo.
+
+
+
+
+
+---------------------
+
+R1. num_dias 
+	= min(diasMaximos, disponibles).
+
+R2. duracion
+
+Calentamiento y enfriamiento: 1 ejercicio cada uno, de 10 min.
+Bloque principal: siempre al menos 1 ejercicio principal. Su suma de duracion_min no supera 15 / 25 / 35 min (corta / media / larga).
+Bloque central = principales + complementarias. Su suma no supera:
+corta → 15 min (no caben complementarias, la más corta dura 30)
+media → 45 min
+larga → 60 min
+duracion = 10 + bloque central + 10 (como máximo 35 / 65 / 80 min).
+
+R3. Filtro de ejercicios
+	Un ejercicio es válido si cumple todo esto (con baja < moderada e inicial < mejora < mantenimiento):
+	
+	intensidad ≤ intensidadMaxima
+	nivel_minimo ≤ nivel_programa
+	contraindicado_para ∩ condiciones_activas = ∅
+	SI riesgo_caidas ∧ trabaja_objetivo contiene equilibrio → intensidad = baja
+
+R4. Selección y reparto por días
+
+	Candidatos de un objetivo: ejercicios válidos (R3) con fase = principal y el objetivo en trabaja_objetivo, ordenados por la puntuación de R6.
+	Cada día lleva 1 calentamiento y 1 enfriamiento (R5), un bloque principal y, si procede, complementarias (R7).
+	El bloque principal se llena con los objetivos que toquen ese día, por orden de prioridad (equilibrio si riesgo_caidas ∨ padeceDe contiene 5 > fortalecimiento > resistencia), hasta el tope de R2. Siempre queda al menos un ejercicio principal.
+	Cada objetivo aparece al menos 2 días/semana, contando principales y complementarias. Si no cabe, se recorta con esa misma prioridad.
+	Equilibrio al menos 3 días si riesgo_caidas ∨ padeceDe contiene 5.
+	Fortalecimiento solo en días no consecutivos.
+	No repetir el mismo ejercicio principal dos días seguidos si hay otro candidato. Si solo hay uno, se repite en días no consecutivos.
+	Resistencia sin candidato principal válido, o con duracion_min mayor que el tope: se cubre con marcha_suave_sitio como calentamiento la mitad de los días, si es válida.
+	Objetivo sin candidato principal válido:
+	Si existe una complementaria válida (R3) que lo trabaje, se cubre con ella (R7).
+	si no, se descarta y se avisa de que ese objetivo no queda cubierto.
+
+
+R5. Actividades complementarias (dentro de cada sesión)
+
+	Solo si duracionSesion ≠ corta.
+	Candidatas: ejercicios válidos (R3) con fase = complementaria.
+	Orden de elección:
+	las que trabajen objetivos sin candidato principal (R4.9) o que aún no lleguen a 2 días/semana;
+	mayor puntuación (R6).
+	Se añaden mientras principales + complementarias no superen el tope central de R2.
+	No repetir la misma complementaria dos días seguidos si hay otra candidata.
+
+R6. Objetivos terapéuticos (salida)
+	= los objetivos de H5 que realmente aparecen en algún ejercicio de la semana. Los descartados por R4.9 se muestran como aviso, para que el usuario no lea un objetivo que no se trabaja.
