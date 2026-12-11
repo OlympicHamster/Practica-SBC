@@ -11,11 +11,13 @@
 \usepackage{authblk}
 \usepackage{titlesec}
 \usepackage{booktabs}
+\usepackage{xltabular}
+\usepackage[htt]{hyphenat} % Permite que \texttt haga saltos de línea en los guiones
 \usepackage{amsmath}
 \usepackage[hidelinks]{hyperref}
 \usepackage{microtype}
 \usepackage{array}
-\usepackage{tabularx}
+
 
 \emergencystretch=3em
 
@@ -179,58 +181,75 @@ Vamos a hacer un ejercicio de roles, donde vas a ayudar a un ingeniero del conoc
 
 La Tabla~\ref{tab:experto} resume las preguntas más relevantes, el conocimiento extraído y la decisión de diseño que se tomó a partir de cada una. Las respuestas completas se recogen en el Anexo~\ref{anexo:experto}.
 
-\begin{table}[H]
-\centering
-\small
-\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.3cm} @{}}
+{\small
+\begin{xltabular}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.9cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.1cm} @{}}
+\caption{Preguntas al experto simulado, conocimiento extraído y decisiones de diseño.}
+\label{tab:experto} \\
 \toprule
 \textbf{Pregunta al experto} & \textbf{Conocimiento extraído} & \textbf{Decisión en el sistema} \\
 \midrule
-¿Cómo valorar el riesgo de caídas más allá de las caídas previas? & La inestabilidad al caminar detecta el riesgo antes de la primera caída. Conviene preguntar por conductas, no pedir autoevaluaciones. Los factores de riesgo se suman (cribado STEADI). & Preguntas 6 (reformulada) y 7; causa de riesgo en A8 y riesgo graduado (A14). \\
+\endfirsthead
+
+\multicolumn{3}{@{}l}{\small\textit{(Continuación de la Tabla~\ref{tab:experto})}} \\
+\toprule
+\textbf{Pregunta al experto} & \textbf{Conocimiento extraído} & \textbf{Decisión en el sistema} \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{3}{r@{}}{\small\textit{Continúa en la página siguiente...}} \\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
+% --- FILAS DE LA TABLA ---
+¿Cómo valorar el riesgo de caídas más allá de las caídas previas? & La inestabilidad al caminar detecta el riesgo antes de la primera caída. Conviene preguntar por conductas, no pedir autoevaluaciones. Los factores de riesgo se suman (cribado STEADI). & Preguntar al usuario si ha padecido caídas en el último año y si siente necesidad de agarrarse al caminar.\newline Abstracción de estos factores y otras condiciones y si se suman: \texttt{riesgo-caidas} y \texttt{riesgo-caidas-alto}. \\
 \midrule[0.3pt]
-¿Qué síntomas posturales son relevantes? & El mareo al levantarse (hipotensión ortostática) causa caídas. No hay que diagnosticarlo, solo tratarlo como limitación. & Pregunta 8, abstracción \texttt{mareo-postural} (A13) y aviso en la salida. \\
+¿Qué síntomas posturales son relevantes? & El mareo al levantarse (hipotensión ortostática) causa caídas. No hay que diagnosticarlo, solo tratarlo como limitación. & Preguntar si el usuario se marea a menudo. Abstracción \texttt{mareo-postural} y añadimos un aviso preventivo en la salida. \\
 \midrule[0.3pt]
-¿Cómo determinar el nivel sin preguntarlo directamente? & El nivel declarado se sobreestima. Es más fiable preguntar cuántos días y desde cuándo se hace actividad (coincide con la guía RCV). & Preguntas 2 y 3; nivel deducido en A4. \\
+¿Cómo determinar el nivel sin preguntarlo directamente? & El nivel declarado se sobreestima. Es más fiable preguntar cuántos días y desde cuándo se hace actividad (coincide con la guía RCV). & Preguntar cuántos días a la semana realiza actividad física y cuántos meses lleva haciéndolo. \\
 \midrule[0.3pt]
-¿Sirven el peso y la altura? & El IMC detecta y gradúa la obesidad aunque no se declare. El bajo peso indica fragilidad (aportación del experto, no está en las fuentes). Si no se sabe el dato, mejor una estimación. & Preguntas 9 y 10; A11, A12 y bajo peso como causa de fragilidad en A7. \\
+¿Sirven el peso y la altura? & El IMC detecta y gradúa la obesidad aunque no se declare. El bajo peso indica fragilidad (aportación del experto, no está en las fuentes). Si no se sabe el dato, mejor una estimación. & Preguntar el peso y la altura para calcular el IMC. Abstracción \texttt{fragilidad-muscular} y obesidad como condición si se da el caso. \\
 \midrule[0.3pt]
-¿Una persona con osteoporosis sin caídas tiene riesgo de caídas? & No cae más, pero la caída es más grave (fractura). & Causa de riesgo en A8; agravante en el riesgo graduado (A14). \\
+¿Una persona con osteoporosis sin caídas tiene riesgo de caídas? & No cae más, pero la caída es más grave (fractura). & Abstracción \texttt{riesgo-caidas} y acumulándose con otros factores puede derivar \texttt{riesgo-caidas-alto}. \\
 \midrule[0.3pt]
-¿Las enfermedades respiratorias se tratan igual? & Comparten precauciones generales, pero hay matices (por ejemplo, el agua es buena en el asma y no en otras). & Abstracción \texttt{limitacion-respiratoria} (A10) y matices en las relaciones de la ontología. \\
+¿Las enfermedades respiratorias se tratan igual? & Comparten precauciones generales, pero hay matices (por ejemplo, el agua es buena en el asma y no en otras). & Abstracción \texttt{limitacion-respiratoria} y añadimos matices en las relaciones de la ontología. \\
 \midrule[0.3pt]
-¿Qué factores no clínicos afectan a la adherencia? & Un programa con material que no se tiene se abandona. & Pregunta 12 y poda por material. \\
+¿Qué factores no clínicos afectan a la adherencia? & Un programa con material que no se tiene se abandona. & Preguntar el material accesible (pesas, piscina...) y podar por material. \\
 \midrule[0.3pt]
-¿Todas las patologías condicionan igual? ¿Y si hay varias? & No pesan igual (la cardiopatía es la que más). Lo que obliga a ser conservador es la acumulación, no una patología leve aislada. & Abstracción \texttt{carga-patologica} (A3) con pesos 3/2/1. \\
+¿Todas las patologías condicionan igual? ¿Y si hay varias? & No pesan igual (la cardiopatía es la que más). Lo que obliga a ser conservador es la acumulación, no una patología leve aislada. & Abstracción \texttt{carga-patologica} con pesos 3/2/1. \\
 \midrule[0.3pt]
-¿Qué objetivos priorizar si no caben todos? & Equilibrio si hay riesgo de caídas, después fuerza, resistencia y, por último, flexibilidad, que puede trabajarse en calentamiento y enfriamiento. & Orden de las reglas CH5 y recorte a 2 o 3 objetivos. \\
+¿Qué objetivos priorizar si no caben todos? & Equilibrio si hay riesgo de caídas, después fuerza, resistencia y, por último, flexibilidad, que puede trabajarse en calentamiento y enfriamiento. & Orden de las reglas de abstracción de los objetivos y criterio si hay que realizar recorte a 2 o 3 objetivos. \\
 \midrule[0.3pt]
-¿A partir de qué edad cambia la prescripción? & Tres etapas (65--74, 75--84 y $\ge 85$). A partir de los 85, la edad basta para ser prudente; por debajo, se combina con otros datos. & Abstracción \texttt{grupo-edad} (A1) y su uso en A7, A8 y CH. \\
+¿A partir de qué edad cambia la prescripción? & Tres etapas (65--74, 75--84 y $\ge 85$). A partir de los 85, la edad basta para ser prudente; por debajo, se combina con otros datos. & Abstracción \texttt{grupo-edad} y su uso en \texttt{fragilidad-muscular}, \texttt{riesgo-caidas}. \\
 \midrule[0.3pt]
-¿Qué patologías se tratan igual? & Las articulares (evitar impacto, flexibilidad) y las cardiometabólicas (trabajo aeróbico). Las contraindicaciones, una a una. & Abstracciones A5 y A6; contraindicaciones en la ontología. \\
+¿Qué patologías se tratan igual? & Las articulares (evitar impacto, flexibilidad) y las cardiometabólicas (trabajo aeróbico). Las contraindicaciones, una a una. & Abstracciones \texttt{limitacion-articular} y \texttt{riesgo-cardiometabolico}. Contraindicaciones en la ontología. \\
 \midrule[0.3pt]
-¿Cómo detectar la fragilidad sin pruebas? & Edad muy avanzada, cansancio al caminar, bajo peso, disnea, o 75--84 años sin actividad regular. & Abstracción \texttt{fragilidad-muscular} (A7). \\
+¿Cómo detectar la fragilidad sin pruebas? & Edad muy avanzada, cansancio al caminar, bajo peso, disnea, o 75--84 años sin actividad regular. & Abstracción \texttt{fragilidad-muscular}. \\
 \midrule[0.3pt]
-¿Conviene repetir ejercicios? & No en días seguidos, pero alternando pocas opciones para poder aprenderlas. Actividades sociales en días alternos. & Penalización por repetición y complementarias en días pares. \\
+¿Conviene repetir ejercicios? & No en días seguidos, pero alternando pocas opciones para poder aprenderlas. Actividades sociales en días alternos. & Penalización por repetición y complementarias en días pares en las reglas de planificación que asignan ejercicio principal, calentamiento, principal y complementaria. \\
 \midrule[0.3pt]
-¿Cuántos días y cuánto tiempo? & De 3 a 6 días según la fragilidad, siempre con descanso; 10 + 10 minutos fijos y parte principal de 15 a 45. & Reglas CH3 y CH4. \\
+¿Cuántos días y cuánto tiempo? & De 3 a 6 días según la fragilidad, siempre con descanso; 10 + 10 minutos fijos y parte principal de 15 a 45. & Reglas \texttt{duracion-sesion} (corta, media, larga) y \texttt{num-dias-max}. \\
 \midrule[0.3pt]
 ¿Cómo valorar la fuerza sin material? ¿Y las ayudas para caminar? & Levantarse de una silla sin brazos indica fragilidad; usar bastón o andador indica una alteración de la marcha. & \textit{Descartadas}: no aportaban suficiente información nueva frente a otras causas ya presentes. \\
-\bottomrule
-\end{tabularx}
-\caption{Preguntas al experto simulado, conocimiento extraído y decisiones de diseño.}
-\label{tab:experto}
-\end{table}
+\end{xltabular}
+}
 
 \subsubsection{Conocimiento experto y reglas heurísticas informales}
 A partir de la revisión de las guías clínicas de referencia y de las entrevistas estructuradas realizadas al experto simulado, se formalizó el criterio médico-deportivo en un conjunto de heurísticas informales de tipo \texttt{SI--ENTONCES}:
 
-\paragraph{1. Heurísticas de evaluación del perfil y prescripción de objetivos}
+\paragraph{1. Heurísticas de evaluación del perfil}
 \begin{itemize}
     \item \textbf{Detección graduada del riesgo de caídas:} \texttt{SI} el usuario presenta al menos uno de los factores de riesgo (caídas previas, inestabilidad al caminar, mareo al levantarse, edad $\ge 85$, movilidad reducida, osteoporosis, fragilidad muscular combinada con limitación articular, o esfuerzo elevado a partir de los 75 años), \texttt{ENTONCES} se le asocia \textit{riesgo\_\allowbreak caidas} y se incorpora \textit{equilibrio} como objetivo. \texttt{SI} concurren dos o más de los seis primeros factores, \texttt{ENTONCES} el riesgo es alto y la intensidad se limita a \textit{baja}.
     \item \textbf{Deducción del nivel del programa:} \texttt{SI} el usuario hace actividad menos de 2 días a la semana \texttt{O} lleva menos de 2 meses \texttt{O} siente un esfuerzo elevado al caminar, \texttt{ENTONCES} el nivel es \textit{inicial}. \texttt{SI} hace actividad 4 o más días desde hace 6 meses o más, \texttt{ENTONCES} es \textit{mantenimiento}. En el resto de casos, \textit{mejora}.
     \item \textbf{Detección de obesidad por IMC:} \texttt{SI} el IMC es $\ge 30$ \texttt{Y} el usuario no ha declarado obesidad, \texttt{ENTONCES} se añade \textit{obesidad} a sus condiciones. \texttt{SI} el IMC es $\ge 35$ (obesidad severa) \texttt{O} hay obesidad con nivel inicial, \texttt{ENTONCES} la intensidad se limita a \textit{baja}. \texttt{SI} el IMC es $< 18{,}5$ (bajo peso), \texttt{ENTONCES} se considera fragilidad muscular.
     \item \textbf{Intensidad conservadora:} \texttt{SI} la carga patológica es alta \texttt{O} el riesgo de caídas es alto \texttt{O} el esfuerzo es elevado \texttt{O} la edad es muy avanzada \texttt{O} hay limitación respiratoria con esfuerzo no mínimo \texttt{O} la carga patológica es media con riesgo cardiometabólico y esfuerzo moderado \texttt{O} el nivel es inicial con algún factor de riesgo, \texttt{ENTONCES} la intensidad máxima es \textit{baja}; en otro caso, \textit{moderada}.
-    \item \textbf{Priorización de objetivos:}
+\end{itemize}
+
+\paragraph{2. Heurísticas de definición del programa}
+\begin{itemize}
+     \item \textbf{Priorización de objetivos:}
     \begin{itemize}
         \item El \textit{fortalecimiento\_\allowbreak muscular} se incluye siempre, porque es la base de la autonomía en personas mayores.
         \item \texttt{SI} hay riesgo de caídas \texttt{O} el nivel es \textit{mantenimiento}, \texttt{ENTONCES} se añade \textit{equilibrio}.
@@ -239,9 +258,10 @@ A partir de la revisión de las guías clínicas de referencia y de las entrevis
         \item Los objetivos se limitan a 2 en sesiones cortas y a 3 en el resto, conservando los de mayor prioridad. El orden es: equilibrio cuando hay riesgo de caídas (prevenir una caída es lo más urgente), fortalecimiento, resistencia, equilibrio por nivel de mantenimiento y, por último, flexibilidad (véase la pregunta P11 al experto).
     \end{itemize}
     \item \textbf{Diferenciación de volumen entre niveles:} \texttt{SI} el programa es \textit{inicial}, \texttt{ENTONCES} se planifican hasta 4 días con 1 ejercicio principal. \texttt{SI} es \textit{mejora}, hasta 5 días con 2 ejercicios principales y 1 jornada complementaria. \texttt{SI} es \textit{mantenimiento}, hasta 6 días con hasta 3 ejercicios principales y 2 jornadas complementarias. En todos los casos el máximo se reduce a 3 días si la carga patológica es alta, la edad muy avanzada o el esfuerzo elevado, se reduce a 4 si el nivel es inicial, la carga patológica es media o la edad está entre 75 y 84 años; los 6 días se reservan al perfil de mantenimiento con carga baja, 65--74 años, esfuerzo mínimo y sin riesgo de caídas (si no, 5), y nunca se superan los días disponibles.
+
 \end{itemize}
 
-\paragraph{2. Heurísticas de seguridad clínica y selección de ejercicios}
+\paragraph{3. Heurísticas de seguridad clínica y selección de ejercicios}
 \begin{itemize}
     \item \textbf{Poda estricta por contraindicación médica:} \texttt{SI} el usuario padece una condición $C$ y un ejercicio $E$ incluye $C$ en su relación \texttt{contraindicado\_\allowbreak para}, \texttt{ENTONCES} $E$ queda descartado por seguridad. Por ejemplo:
     \begin{itemize}
@@ -255,7 +275,7 @@ A partir de la revisión de las guías clínicas de referencia y de las entrevis
         \item \textbf{Afinidad terapéutica:} Cada ejercicio apto recibe una puntuación de 10 puntos, más 15 por cada condición del usuario para la que está recomendado y 10 por cada objetivo del programa que trabaja. Así se priorizan los ejercicios terapéuticos frente a los meramente compatibles. Una condición pesa más que un objetivo porque un ejercicio recomendado para la patología del usuario es beneficioso para esa persona concreta, mientras que un mismo objetivo lo trabajan muchos ejercicios del catálogo.
 \end{itemize}
 
-\paragraph{3. Heurísticas de ensamblaje y progresión de sesiones}
+\paragraph{4. Heurísticas de ensamblaje y progresión de sesiones}
 \begin{itemize}
     \item \textbf{Estructura fisiológica invariante:} \texttt{SI} se genera una sesión diaria, \texttt{ENTONCES} debe contener obligatoriamente un bloque inicial de \textit{calentamiento} (10 minutos), un bloque \textit{principal} compuesto por 1 a 3 ejercicios (según el nivel del programa) orientados a los objetivos del usuario, y un bloque final de \textit{enfriamiento} (10 minutos).
     \item \textbf{Fomento de la adherencia mediante actividades complementarias:} \texttt{SI} el programa es de nivel \textit{mejora} o \textit{mantenimiento}, contempla 4 o más días semanales \texttt{Y} la sesión no es corta, \texttt{ENTONCES} en los días pares (para que nunca caiga en dos días seguidos y se alterne con días de más carga) se incorpora una actividad complementaria (por ejemplo, \textit{taichi\_\allowbreak suave}, \textit{paseo\_\allowbreak social} o \textit{baile\_\allowbreak suave}), hasta un máximo de 1 jornada en \textit{mejora} y 2 en \textit{mantenimiento}. En esas jornadas el bloque principal se limita a un único ejercicio, para no superar la duración máxima de la sesión y alternar días de carga física con días de componente lúdico-social.
@@ -324,7 +344,7 @@ El espacio de búsqueda está formado por todas las posibles combinaciones y sec
 
 Siguiendo la clasificación de tareas vista en la asignatura, el problema combina una \textbf{tarea de análisis} (interpretar el perfil del usuario) con una \textbf{tarea de síntesis} (construir la rutina semanal), por lo que el sistema integra los dos métodos de resolución de problemas estudiados:
 \begin{itemize}
-    \item \textbf{Clasificación Heurística (para los subproblemas 1 y 2 — tarea de análisis):} Permite pasar de los datos concretos del usuario a un arquetipo de prescripción mediante tres fases bien diferenciadas:
+    \item \textbf{Clasificación Heurística (para los subproblemas 1 y 2 — tarea de análisis):} Permite pasar de los datos concretos del usuario a un arquetipo de prescripción mediante tres fases bien diferenciadas: Abstracción de datos, Asociación heurística y Refinamiento.
     \begin{enumerate}
         \item \textit{Abstracción de datos:} Transformación de las evidencias del \textit{problema concreto} (edad, días y meses de actividad, esfuerzo percibido, peso y altura, caídas, inestabilidad, mareo y patologías) en categorías del \textit{problema abstracto} (grupo de edad, nivel de forma, categoría de peso según el IMC, carga patológica, riesgo de caídas y su gravedad, y limitaciones articular, respiratoria, de fragilidad muscular y de mareo postural).
         \item \textit{Asociación heurística:} Vinculación del problema abstracto con una \textit{solución abstracta} (arquetipo de programa: nivel inicial/mejora/mantenimiento, intensidad máxima, objetivos prioritarios y rango de frecuencia y duración).
@@ -362,8 +382,87 @@ Para evitar reglas desorganizadas y garantizar un flujo de razonamiento claro y 
     \item \texttt{PREGUNTAS} (Adquisición): Formulación de las 12 preguntas al usuario, validación de las entradas y creación de la instancia \texttt{Usuario}.
     \item \texttt{ABSTRACCION} (Abstracción de datos): Reglas que transforman los datos concretos del usuario en el perfil abstracto (grupo de edad, nivel de forma, categoría de peso, carga patológica, riesgos y limitaciones).
     \item \texttt{CH} (Clasificación heurística, asociación): Reglas que infieren el nivel del programa, objetivos prioritarios, frecuencia semanal y límites de duración e intensidad.
-    \item \texttt{FILTRADO} (Refinamiento): Poda de los ejercicios contraindicados, de nivel o intensidad superiores a los permitidos o sin el material necesario, y puntuación de los restantes según su afinidad terapéutica.
-    \item \texttt{PLANIFICACION} (Proponer y aplicar): Ensamblaje secuencial de cada sesión (calentamiento, parte principal, vuelta a la calma y actividad complementaria) respetando los topes de duración y penalizando las repeticiones entre días.
+    \item \texttt{FILTRADO} (Refinamiento): En el filtrado realizamos la poda de forma individual para cada ejercico y así obtenemos los candidatos, que después valoramos. 
+    \begin{itemize}
+    
+    \item \texttt La poda se realiza por seguridad médica (\texttt{contraindicado\_para} \texttt{condiciones-activas} del usuario), falta de material (\texttt{material\_disponible}), intensidad máxima permitida y nivel mínimo exigido del usuario. \\
+    \item \texttt La valoración de los ejercicios se realiza mediante la siguiente evaluación heurística de la afinidad terapéutica del ejercicio:
+
+    \[
+\text{bonus-obj} = 10 +\text{bonus-cond + bonus-obj} 
+\]
+\[
+\text{bonus-cond} = 15\cdot\text{contar-coincidencias(recom, conds)} 
+\]
+\[
+\text{bonus-obj} = 10\cdot\text{contar-coincidencias(objs-ej, objs-prog)} 
+\]
+
+Donde recom son las condiciones para las que es recomendado el ejercicio y conds las condiciones del usuario. De forma similar, objs-ej son los objetivos que trabaja el ejericio, objs-prog los objetivos del programa. \\
+La base de 10 mantiene a todos los aptos en juego, y los pesos priorizan primero la adecuación a las patologías del usuario (15) y luego los objetivos del programa (10). El resultado se guarda en el \texttt{ejercicio-candidato} y lo usaremos en el siguiente módulo de planificación, para seleccionar el mejor candidato.
+\end{itemize}
+Estas son las reglas que forman el módulo \texttt{FILTRADO}:
+
+  
+    
+\begin{itemize}
+  \item \texttt {notificar-material-no-disponible}: informa de los ejercicios descartados por falta de material.
+  \item \texttt {notificar-contraindicacion}: informa de los ejercicios descartados por contraindicación médica.
+  \item \texttt {seleccionar-y-puntuar-candidatos}: realiza las podas y la evaluación heurística de la afinidad terapéutica del ejercicio. 
+\end{itemize}
+
+    \item \texttt{PLANIFICACION} (Refinamiento)
+    Usamos un método constructivo: la planificación de los días se construye paso a paso, día a día y
+fase a fase, y en cada paso se \emph{propone} el mejor ejercicio candidato
+y se \emph{aplica} añadiéndolo a la sesión. Es un algoritmo voraz (sin
+backtracking): cada elección se basa en la puntuación calculada en el
+filtrado, corregida por la historia de la semana.
+
+La estructura de una sesión es fija
+(calentamiento, principal, enfriamiento y, a veces, complementaria) y
+los topes de tiempo se conocen de antemano, por lo que no hace falta
+explorar un espacio de búsqueda: basta con elegir bien en cada hueco.
+Descartamos un algoritmo con backtracking que busque la asignación óptima porque el algoritmo escogido proporciona una solución lo suficientemente buena para el dominio, con un coste mucho más reducido. \\
+Estas son las reglas que forman el módulo \texttt{PLANIFICACION}:
+
+\begin{itemize}
+  \item \texttt{R1-R2-dias-y-duracion}: fija el número de días del programa
+  como el \emph{mínimo} entre el máximo permitido por el perfil
+  (\texttt{num\_dias\_max}) y los días que el usuario puede dedicar
+  (\texttt{dias\_disponibles}).
+  \item \texttt{crear-sesion-dia}: crea la sesión del día actual y la vincula
+  al programa. Cada sesión recorre las fases en orden:
+  calentamiento $\rightarrow$ principal $\rightarrow$ enfriamiento
+  $\rightarrow$ complementaria.
+  \item \texttt{asignar-calentamiento}, \texttt{asignar-principal},
+  \texttt{asignar-enfriamiento} y \texttt{asignar-complementaria}: cada una
+  elige, entre los candidatos de su fase, el de mayor puntuación efectiva,
+  lo añade a la sesión y actualiza su contador de usos, el último día de uso
+  y la duración acumulada.
+  \item \texttt{avanzar-dia-sin-complementaria}: pasa al día siguiente
+  cuando ese día no toca complementaria.
+\end{itemize}
+
+\textbf{Control de variedad.} La puntuación efectiva es
+\[
+\text{puntuación} - 5\cdot\text{veces\_usado} - 25\cdot[\text{usado ayer}]
+\]
+de modo que se evita repetir ejercicios y, sobre todo, repetirlos en días
+consecutivos. Además, en los ejercicios principales se suma 100 si el
+ejercicio trabaja un objetivo del programa aún no cubierto esa semana
+(\texttt{bono-cobertura}), lo que garantiza que todos los objetivos
+aparezcan al menos una vez si existe un ejercicio apto.
+
+\textbf{Control de tiempo y cupos.} El número de principales depende del
+nivel (1 en inicial, 2 en mejora, 3 en mantenimiento) y se reduce a 1 los
+días con complementaria (\texttt{cupo-principales}). Los topes de duración
+dependen de la sesión (corta 35, media 65, larga 90 minutos;
+\texttt{tope-total}, \texttt{tope-principal}) y \texttt{cabe-principal}
+reserva 30 minutos para la complementaria cuando toca. Una complementaria
+``toca'' (\texttt{toca-complementaria}) si la sesión no es corta, el
+programa tiene al menos 4 días, el día es par y no se ha superado el máximo
+semanal (1 en nivel mejora, 2 en mantenimiento, 0 en inicial).
+    
     \item \texttt{SALIDA}: Presentación del perfil inferido, de los ejercicios descartados y de su motivo, y del programa semanal con la dosis y el esfuerzo objetivo de cada ejercicio, junto con los avisos de seguridad que correspondan (visto bueno médico, control de glucemia, levantarse en dos tiempos). Para que la salida se justifique por sí misma, separa lo que ha declarado el usuario de lo que deduce el sistema (IMC, carga patológica, riesgo de caídas y fragilidad), muestra la solución abstracta completa (nivel, intensidad máxima, tipo de sesión, días y objetivos) y, para cada ejercicio principal o complementario, indica qué objetivos del programa trabaja y para qué condiciones del usuario está recomendado. El visto bueno médico se pide con enfermedad cardiovascular o diabetes (las condiciones que el ACSM considera de riesgo antes de empezar a hacer ejercicio), con un esfuerzo percibido elevado, con caídas previas o con un riesgo de caídas alto, ya que el cribado STEADI recomienda una valoración clínica cuando concurren varios factores.
 \end{enumerate}
 
