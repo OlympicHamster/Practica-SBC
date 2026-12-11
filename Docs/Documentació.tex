@@ -108,7 +108,7 @@ Para que el razonamiento heurístico sea transparente y clínicamente fundamenta
     \item \textbf{Índice de masa corporal (IMC):} Se calcula a partir del peso y la altura y se clasifica según la tabla SEEDO (bajo peso, normopeso, sobrepeso, obesidad y obesidad severa). Si el IMC indica obesidad y el usuario no la ha declarado, el sistema la añade a sus condiciones.
     \item \textbf{Agrupación de condiciones:} Algunas patologías se agrupan porque comparten la misma consecuencia sobre el programa. La artrosis de rodilla, el dolor lumbar y la movilidad reducida forman la \textit{limitación articular}: obligan a evitar el impacto y la carga sobre la articulación, y se benefician de la flexibilidad. La diabetes, la obesidad, la enfermedad cardiovascular y la hipertensión forman el \textit{riesgo cardiometabólico}: en todas, las guías de referencia recomiendan priorizar el trabajo aeróbico. Así, las reglas de asociación razonan sobre estas categorías y no sobre cada patología.
     \item \textbf{Carga patológica:} Mide cuánto condicionan las patologías del usuario la prescripción. Cada condición suma puntos según su repercusión sobre el ejercicio: 3 la enfermedad cardiovascular (riesgo de evento durante el esfuerzo); 2 la diabetes, el problema respiratorio y la movilidad reducida; y 1 la hipertensión, la obesidad, la osteoporosis, la artrosis de rodilla y el dolor lumbar. Con menos de 2 puntos la carga es \textit{baja}, con 2 o 3 es \textit{media} y con 4 o más es \textit{alta}. Así, una sola patología leve no limita el programa, pero la acumulación de varias sí (véase la pregunta P10 al experto).
-    \item \textbf{Fragilidad muscular:} Pérdida de fuerza y reserva física que se deduce, sin preguntarla directamente, de la edad muy avanzada, el esfuerzo elevado al caminar, el bajo peso, la limitación respiratoria o la combinación de edad avanzada (75--84 años) con nivel inicial. Las primeras causas se basan en los criterios de fragilidad de Fried (pérdida de peso, cansancio y baja actividad); la última la propuso el experto: a esa edad, no hacer actividad regular suele ir acompañado de pérdida de fuerza (pregunta P14). Combinada con una limitación articular, se considera un factor de riesgo de caídas.
+    \item \textbf{Fragilidad muscular:} Pérdida de fuerza y reserva física que se deduce, sin preguntarla directamente, de la edad muy avanzada, el esfuerzo elevado al caminar, el bajo peso, la limitación respiratoria o la combinación de edad avanzada (75--84 años) con nivel inicial. Las primeras causas se basan en los criterios de fragilidad de Fried (pérdida de peso, cansancio y baja actividad); la última la propuso el experto: a esa edad, no hacer actividad regular suele ir acompañado de pérdida de fuerza (pregunta P14 al experto). Combinada con una limitación articular, se considera un factor de riesgo de caídas.
     \item \textbf{Disponibilidad semanal (\texttt{dias\_\allowbreak disponibles}, rango 3--7):} Días a la semana que el usuario puede dedicar al programa. El rango de 3 a 7 días lo fija el enunciado, y es coherente con las guías: por debajo de 2 días semanales el ejercicio no produce efecto de entrenamiento, y con 3 días ya se pueden repartir los distintos objetivos dejando días de descanso entre sesiones. El máximo se acota según el perfil para dejar días de descanso.
     \item \textbf{Nivel del programa (\textit{Inicial}, \textit{Mejora} y \textit{Mantenimiento}):} No lo declara el usuario: se deduce de sus hábitos de actividad siguiendo las fases de la guía de ejercicio en riesgo cardiovascular. Es \textit{inicial} si hace actividad menos de 2 días a la semana, lleva menos de 2 meses o siente un esfuerzo elevado; es \textit{mantenimiento} si hace actividad 4 o más días a la semana desde hace al menos 6 meses; y \textit{mejora} en el resto de casos. El nivel determina qué ejercicios del catálogo son accesibles y el volumen semanal (Tabla~\ref{tab:niveles_programa}).
 \end{itemize}
@@ -507,7 +507,7 @@ Siguiendo el enfoque incremental, la validación se ha ejecutado de manera reite
 Para comprobar la corrección funcional y la seguridad clínica del sistema se ha combinado un enfoque de \textbf{verificación automática} con una \textbf{revisión manual cualitativa} de las rutinas generadas:
 
 \begin{itemize}
-   \item \textbf{Verificación automática (\texttt{validar\_pruebas.clp}):} ejecuta en lote una batería de ocho casos de prueba representativos (T1--T8) y contrasta automáticamente la base de hechos final contra los valores esperados (oráculos) en \texttt{ABSTRACCION} y \texttt{CH}: \texttt{nivel\_programa}, \texttt{intensidad\_maxima}, \texttt{duracion\_sesion}, \texttt{num\_dias}, \texttt{carga-patologica}, \texttt{categoria-peso}, \texttt{riesgo-caidas}, \texttt{riesgo-caidas-alto} y la lista exacta de objetivos (\texttt{tiene\_objetivo}) en su orden de prioridad. Asimismo, verifica el cumplimiento de la regla \texttt{A12} (inclusión de \texttt{[obesidad]} si IMC $\ge 30$), la conservación de todas las patologías de \texttt{padece\_de} en \texttt{condiciones-activas} (\texttt{A9}) y un conjunto de invariantes globales sobre cada sesión generada: número de sesiones, presencia de calentamiento, enfriamiento y al menos un ejercicio principal sin duplicados diarios, cero contraindicaciones médicas, disponibilidad de todo el material requerido, respeto de los topes de nivel e intensidad (incluida la restricción de intensidad baja en equilibrio cuando hay riesgo de caídas), reglas de asignación de actividades complementarias y coherencia de duraciones dentro de los márgenes permitidos.
+   \item \textbf{Verificación automática (\texttt{validar\_pruebas.clp}):} ejecuta en lote una batería de ocho casos de prueba representativos (T1--T8) y contrasta automáticamente la base de hechos final contra los valores esperados (oráculos) en \texttt{ABSTRACCION} y \texttt{CH}: \texttt{nivel\_programa}, \texttt{intensidad\_maxima}, \texttt{duracion\_sesion}, \texttt{num\_dias}, \texttt{carga-patologica}, \texttt{categoria-peso}, \texttt{riesgo-caidas}, \texttt{riesgo-caidas-alto} y la lista exacta de objetivos (\texttt{tiene\_objetivo}) en su orden de prioridad. Asimismo, verifica el cumplimiento de la regla \texttt{\texttt{obesidad-por-imc}} (inclusión de \texttt{[obesidad]} si IMC $\ge 30$), la conservación de todas las patologías de \texttt{padece\_de} en \texttt{condiciones-activas} y un conjunto de invariantes globales sobre cada sesión generada: número de sesiones, presencia de calentamiento, enfriamiento y al menos un ejercicio principal sin duplicados diarios, cero contraindicaciones médicas, disponibilidad de todo el material requerido, respeto de los topes de nivel e intensidad (incluida la restricción de intensidad baja en equilibrio cuando hay riesgo de caídas), reglas de asignación de actividades complementarias y coherencia de duraciones dentro de los márgenes permitidos.
    \item \textbf{Revisión manual cualitativa:} dado que el script automático inspecciona exclusivamente el estado de la base de hechos y las instancias en memoria, pero no evalúa el texto impreso por el módulo \texttt{SALIDA}, se han revisado manualmente las salidas completas de los ocho casos para verificar la coherencia de las dosis, el esfuerzo objetivo, los motivos de selección, las advertencias clínicas y la viabilidad práctica de combinar los ejercicios seleccionados en una misma sesión.
 \end{itemize}
 
@@ -596,7 +596,7 @@ Se recoge un resumen de las respuestas más relevantes del experto simulado, el 
 
 \textbf{Conocimiento extraído.} \texttt{SI} el usuario se siente inestable \texttt{ENTONCES} tiene riesgo de caídas. Con riesgo de caídas, el equilibrio es prioritario y se trabaja con apoyo e intensidad baja. Los factores de riesgo se suman.
 
-\textbf{Decisión.} Se reformula la pregunta de caídas (pregunta 6) y se añade la de inestabilidad (pregunta 7), que es causa de riesgo en A8 y factor del riesgo graduado en A14.
+\textbf{Decisión.} Se reformula la pregunta de caídas (pregunta 6) y se añade la de inestabilidad (pregunta 7), que es causa de riesgo en \texttt{riesgo\_caidas} y factor del riesgo graduado en A14.
 
 \subsection*{P2. ¿Qué síntomas relacionados con los cambios de postura son relevantes?}
 \textbf{Respuesta.} El mareo o la visión borrosa al levantarse es el síntoma típico de la hipotensión ortostática, muy frecuente a partir de los 65 años, sobre todo con antihipertensivos, diuréticos o diabetes. Durante el ejercicio, el peligro está en los cambios de postura rápidos y en parar de golpe. Es causa directa de caídas. El sistema no debe diagnosticarla: basta con tratar el síntoma como una limitación.
@@ -605,7 +605,7 @@ Se recoge un resumen de las respuestas más relevantes del experto simulado, el 
 
 \textbf{Conocimiento extraído.} \texttt{SI} se marea al levantarse \texttt{ENTONCES} tiene riesgo de caídas, y se recomienda levantarse en dos tiempos, no omitir la vuelta a la calma y beber agua.
 
-\textbf{Decisión.} Pregunta 8, abstracción \texttt{mareo-postural} (A13), causa en A8, factor en A14 y aviso en la salida. Refuerza también que la vuelta a la calma sea obligatoria en toda sesión.
+\textbf{Decisión.} Pregunta 8, abstracción \texttt{mareo-postural} (A13), causa en \texttt{riesgo\_caidas}, factor en A14 y aviso en la salida. Refuerza también que la vuelta a la calma sea obligatoria en toda sesión.
 
 \subsection*{P3. ¿Qué prueba sencilla usarías para valorar la fuerza sin material?}
 \textbf{Respuesta.} Levantarse de una silla sin usar los brazos, versión simplificada de pruebas funcionales habituales. Mide la fuerza de las piernas, que es el mejor indicador sencillo de sarcopenia y fragilidad.
@@ -635,14 +635,14 @@ Se recoge un resumen de las respuestas más relevantes del experto simulado, el 
 
 \textbf{Fuentes del experto.} Guías clínicas de osteoporosis, que relacionan la enfermedad con fracturas por fragilidad tras caídas leves. \textit{Ejercicio físico es salud} recoge el aumento del riesgo de caídas y fracturas y recomienda el ejercicio para prevenir y tratar la osteoporosis.
 
-\textbf{Decisión.} La osteoporosis es causa de riesgo de caídas en A8. En el riesgo graduado (A14) actúa como agravante: por sí sola nunca da un riesgo alto, pero sí junto con otro factor.
+\textbf{Decisión.} La osteoporosis es causa de riesgo de caídas en \texttt{riesgo\_caidas}. En el riesgo graduado (A14) actúa como agravante: por sí sola nunca da un riesgo alto, pero sí junto con otro factor.
 
 \subsection*{P7. ¿Las distintas enfermedades respiratorias se tratan igual?}
 \textbf{Respuesta.} Comparten precauciones generales (intensidad baja o moderada y sesiones más cortas si el esfuerzo no es mínimo), pero hay matices: en el asma la natación suele ser beneficiosa, mientras que en otras patologías la presión del agua sobre el tórax aumenta el trabajo respiratorio.
 
 \textbf{Fuentes del experto.} Guía española de la EPOC (GesEPOC), citada en \textit{Ejercicio físico es salud}, y conocimiento clínico general del experto sobre el asma. El matiz sobre la natación no aparece en las fuentes de referencia.
 
-\textbf{Decisión.} Las precauciones comunes se modelan como la abstracción \texttt{limitacion-respiratoria} (A10) y los matices, como relaciones \texttt{recomendado\_\allowbreak para} y \texttt{contraindicado\_\allowbreak para} de cada instancia.
+\textbf{Decisión.} Las precauciones comunes se modelan como la abstracción \texttt{limitacion-respiratoria} y los matices, como relaciones \texttt{recomendado\_\allowbreak para} y \texttt{contraindicado\_\allowbreak para} de cada instancia.
 
 \subsection*{P8. ¿Cómo determinarías el nivel de una persona sin preguntárselo directamente?}
 \textbf{Respuesta.} El nivel declarado se sobreestima con frecuencia, que es justo el error peligroso. Es más fiable preguntar cuántos días a la semana hace actividad y desde cuándo. Con menos de 2 días semanales no hay efecto de entrenamiento, y una fatiga elevada obliga a empezar por el nivel inicial.
@@ -651,16 +651,16 @@ Se recoge un resumen de las respuestas más relevantes del experto simulado, el 
 
 \textbf{Contraste con las fuentes.} Coincide con la guía de riesgo cardiovascular: fase inicial hasta la semana 6, mejora hasta los 6 meses y mantenimiento a partir de entonces con 4--5 sesiones semanales.
 
-\textbf{Decisión.} La pregunta de nivel declarado se sustituye por días activos y meses (preguntas 2 y 3), y el nivel se deduce en A4.
+\textbf{Decisión.} La pregunta de nivel declarado se sustituye por días activos y meses (preguntas 2 y 3), y el nivel se deduce en \texttt{nivel\_forma}.
 
 \subsection*{P9. ¿Sirven el peso y la altura para prescribir ejercicio?}
 \textbf{Respuesta.} Sí. El IMC detecta y gradúa la obesidad aunque no se declare. En mayores también importa el bajo peso, que suele indicar desnutrición y pérdida muscular. Si la persona no sabe su peso o su altura, es mejor una estimación, porque solo se usa para clasificar en categorías amplias.
 
 \textbf{Fuentes del experto.} Clasificación del IMC de la SEEDO (2000) y criterios de fragilidad de Fried (2001), que incluyen la pérdida de peso no intencionada.
 
-\textbf{Contraste con las fuentes.} La guía de riesgo cardiovascular clasifica la obesidad por el IMC (SEEDO 2000) y recomienda empezar con intensidad baja y ejercicio de bajo impacto. La relación entre bajo peso y fragilidad no aparece en las fuentes: es aportación del experto.
+\textbf{Contraste con las fuentes.} La guía de riesgo cardiovascular clasifica la obesidad por el IMC (SEEDO 2000) y recomienda empezar con intensidad baja y ejercicio de bajo impacto. La relación entre bajo peso y fragilidad no aparece en las fuentes: es aportación del experto. 
 
-\textbf{Decisión.} Preguntas 9 y 10 (con estimación), categoría de peso (A11), obesidad deducida (A12), intensidad baja con obesidad severa o con obesidad en nivel inicial (CH2), resistencia con sobrepeso (CH5) y bajo peso como causa de fragilidad (A7).
+\textbf{Decisión.} Preguntas 9 y 10 (con estimación), categoría de peso (\texttt{categoria\_peso}), obesidad deducida (\texttt{obesidad-por-imc}), intensidad baja con obesidad severa o con obesidad en nivel inicial (\texttt{intensidad\_maxima}), resistencia con sobrepeso (\texttt{objetivos}) y bajo peso como causa de fragilidad (\texttt{fragilidad\_muscular }).
 
 \subsection*{P10. ¿Todas las patologías condicionan igual el ejercicio? ¿Cómo valorarías a alguien con varias?}
 \textbf{Respuesta.} No pesan igual. La enfermedad cardiovascular es la que más condiciona, porque el esfuerzo puede desencadenar un evento cardíaco y obliga a controlar la intensidad. Les siguen la diabetes (riesgo de hipoglucemia y neuropatía), los problemas respiratorios (la disnea limita la tolerancia al esfuerzo) y la movilidad reducida (limita qué ejercicios son posibles). La hipertensión controlada, la obesidad, la osteoporosis y los problemas articulares condicionan sobre todo \textit{qué} ejercicios hacer, más que \textit{cuánto}. En la práctica, lo que obliga a ser conservador no es una patología leve aislada, sino la acumulación: una persona con cardiopatía y diabetes necesita un programa mucho más prudente que otra solo con artrosis. Como regla práctica para un sistema de reglas, propondría puntuar 3 la cardiopatía, 2 la diabetes, los problemas respiratorios y la movilidad reducida, y 1 el resto, y considerar la carga alta a partir de 4 puntos: así, una cardiopatía con cualquier otra patología ya obliga a ser prudente, y una patología leve sola nunca.
@@ -669,7 +669,7 @@ Se recoge un resumen de las respuestas más relevantes del experto simulado, el 
 
 \textbf{Conocimiento extraído.} Cada patología tiene un peso según su repercusión sobre la tolerancia al esfuerzo, y la carga total es la suma. Una patología leve sola no debe restringir el programa; la acumulación sí.
 
-\textbf{Decisión.} Abstracción \texttt{carga-patologica} (A3): 3 puntos la enfermedad cardiovascular; 2 la diabetes, el problema respiratorio y la movilidad reducida; 1 el resto. Baja con menos de 2 puntos, media con 2--3 y alta con 4 o más. La carga alta limita la intensidad, la duración y los días (CH2, CH3, CH4).
+\textbf{Decisión.} Abstracción \texttt{carga-patologica}: 3 puntos la enfermedad cardiovascular; 2 la diabetes, el problema respiratorio y la movilidad reducida; 1 el resto. Baja con menos de 2 puntos, media con 2--3 y alta con 4 o más. La carga alta limita la intensidad, la duración y los días (\texttt{intensidad\_maxima}, \texttt{duracion\_sesion}, \texttt{num\_dias\_max}).
 
 \subsection*{P11. Si no se pueden trabajar todos los objetivos en una sesión, ¿por cuáles empezarías?}
 \textbf{Respuesta.} En sesiones cortas no caben todos los objetivos, y es mejor trabajar pocos bien que muchos de forma superficial. Si hay riesgo de caídas, el equilibrio va primero: una caída puede suponer una fractura y la pérdida de autonomía, y es el riesgo más inmediato. Después, la fuerza, que es la base de la autonomía en personas mayores (levantarse, subir escaleras, cargar la compra) y además protege de las caídas. Luego, la resistencia aeróbica, prioritaria con riesgo cardiometabólico. La flexibilidad es importante, pero se puede trabajar en el calentamiento y en la vuelta a la calma, así que es la primera que se puede sacrificar como objetivo principal.
@@ -678,7 +678,7 @@ Se recoge un resumen de las respuestas más relevantes del experto simulado, el 
 
 \textbf{Conocimiento extraído.} Orden de prioridad: equilibrio (con riesgo de caídas), fortalecimiento, resistencia y flexibilidad. En sesiones cortas, como máximo dos objetivos.
 
-\textbf{Decisión.} El orden de las reglas CH5 sigue esta prioridad (fortalecimiento siempre presente; equilibrio por riesgo de caídas con la prioridad más alta) y los objetivos se recortan a 2 en sesiones cortas y a 3 en el resto. Para que los objetivos que se conservan se trabajen de verdad, la planificación prioriza los ejercicios que cubren un objetivo aún no trabajado en la semana.
+\textbf{Decisión.} El orden de las reglas de \texttt{objetivos} sigue esta prioridad (fortalecimiento siempre presente; equilibrio por riesgo de caídas con la prioridad más alta) y los objetivos se recortan a 2 en sesiones cortas y a 3 en el resto. Para que los objetivos que se conservan se trabajen de verdad, la planificación prioriza los ejercicios que cubren un objetivo aún no trabajado en la semana.
 
 \subsection*{P12. ¿A partir de qué edad cambia la forma de prescribir ejercicio?}
 \textbf{Respuesta.} La edad por sí sola dice poco: importa más el estado funcional. Pero hay tres etapas que conviene distinguir. De 65 a 74 años, la mayoría conserva una buena reserva funcional. De 75 a 84 aumentan claramente las caídas, la pérdida de masa muscular y la rigidez articular, así que conviene dejar más días de descanso y trabajar la flexibilidad. A partir de los 85, la fragilidad deja de ser la excepción, y es prudente asumir intensidad baja, sesiones cortas y riesgo de caídas aunque la persona no refiera ningún otro problema. Por debajo de los 85, no restringiría solo por la edad: la combinaría con el esfuerzo que siente y con sus patologías.
@@ -687,7 +687,7 @@ Se recoge un resumen de las respuestas más relevantes del experto simulado, el 
 
 \textbf{Conocimiento extraído.} Franjas 65--74, 75--84 y $\ge 85$. Con 85 años o más, la edad basta para ser prudente; por debajo, se combina con otros datos.
 
-\textbf{Decisión.} Abstracción \texttt{grupo-edad} (A1). La franja muy avanzada actúa por sí sola en A7, A8, CH2, CH3 y CH4; la de 75--84 limita a 4 días (CH4), añade flexibilidad (CH5) y, con esfuerzo elevado, cuenta como riesgo de caídas (A8).
+\textbf{Decisión.} Abstracción \texttt{grupo-edad}. La franja muy avanzada actúa por sí sola en \texttt{fragilidad\_muscular }, \texttt{riesgo\_caidas}, \texttt{intensidad\_maxima}, \texttt{duracion\_sesion} y \texttt{num\_dias\_max}; la de 75--84 limita a 4 días (\texttt{num\_dias\_max}), añade flexibilidad (\texttt{objetivos}) y, con esfuerzo elevado, cuenta como riesgo de caídas (\texttt{riesgo\_caidas}).
 
 \subsection*{P13. ¿Qué patologías tratarías de la misma manera al prescribir ejercicio?}
 \textbf{Respuesta.} Hay dos grandes grupos. El primero son los problemas del aparato locomotor: la artrosis de rodilla, el dolor lumbar y la movilidad reducida obligan a evitar el impacto y la carga sobre la articulación, y en todos ayuda la movilidad y la flexibilidad. El segundo es el riesgo cardiometabólico: la diabetes, la obesidad, la enfermedad cardiovascular y la hipertensión tienen distinta gravedad, pero en todas el ejercicio se basa en el trabajo aeróbico regular. Lo que no se puede agrupar son las contraindicaciones: cada patología tiene las suyas (la sentadilla en la artrosis, las pesas por encima de la cabeza en la hipertensión), y hay que mirarlas una a una.
@@ -696,7 +696,7 @@ Se recoge un resumen de las respuestas más relevantes del experto simulado, el 
 
 \textbf{Conocimiento extraído.} Limitación articular $\rightarrow$ flexibilidad; riesgo cardiometabólico $\rightarrow$ resistencia. Las contraindicaciones se mantienen por patología.
 
-\textbf{Decisión.} Abstracciones \texttt{limitacion-articular} (A5) y \texttt{riesgo-cardiometabolico} (A6), usadas en CH5. Las contraindicaciones siguen en cada instancia de la ontología.
+\textbf{Decisión.} Abstracciones \texttt{limitacion-articular} y \texttt{riesgo-cardiometabolico}, usadas en \texttt{objetivos}. Las contraindicaciones siguen en cada instancia de la ontología.
 
 \subsection*{P14. Sin hacer pruebas, ¿cómo detectarías que una persona es frágil?}
 \textbf{Respuesta.} Con lo que ya se pregunta: la edad muy avanzada, el cansancio al caminar (si 10 minutos a su ritmo le resultan intensos, tiene poca reserva), el bajo peso y los problemas respiratorios, que limitan la tolerancia al esfuerzo. Añadiría una señal más: una persona de 75 a 84 años que no hace actividad regular. A esa edad, el desuso acelera mucho la pérdida de fuerza, así que conviene tratarla como frágil hasta que demuestre lo contrario. Y si la fragilidad coincide con un problema articular, la persona tiene poca fuerza y además se mueve con dificultad, lo que la expone a caídas.
@@ -705,7 +705,7 @@ Se recoge un resumen de las respuestas más relevantes del experto simulado, el 
 
 \textbf{Conocimiento extraído.} Fragilidad con edad muy avanzada, esfuerzo elevado, bajo peso, limitación respiratoria, o 75--84 años con nivel inicial. Fragilidad con limitación articular $\rightarrow$ riesgo de caídas.
 
-\textbf{Decisión.} Abstracción \texttt{fragilidad-muscular} (A7), que usan CH y A8.
+\textbf{Decisión.} Abstracción \texttt{fragilidad-muscular}, que usan CH y \texttt{riesgo\_caidas}.
 
 \subsection*{P15. ¿Conviene repetir los mismos ejercicios a lo largo de la semana?}
 \textbf{Respuesta.} Sí, pero no en días seguidos: el mismo ejercicio de fuerza dos días seguidos no deja recuperar el músculo. Tampoco conviene cambiar todos los ejercicios cada día: una persona mayor necesita repetir un ejercicio varias veces para aprender a hacerlo bien y con seguridad, y demasiada novedad confunde y favorece el abandono. Lo ideal es alternar entre dos o tres ejercicios por objetivo. Las actividades lúdicas o sociales (paseo en grupo, taichi, baile) ayudan a mantener el hábito, pero mejor en días alternos, intercaladas con los de más carga, y no en las primeras semanas, cuando lo importante es crear la rutina básica.
@@ -723,7 +723,7 @@ Se recoge un resumen de las respuestas más relevantes del experto simulado, el 
 
 \textbf{Conocimiento extraído.} 3 días con carga alta, edad muy avanzada o esfuerzo elevado; 4 en nivel inicial, carga media o 75--84 años; hasta 6 solo en el mejor perfil. Calentamiento y vuelta a la calma fijos de 10 minutos; parte principal de 15 a 45 minutos.
 
-\textbf{Decisión.} Reglas CH3 (sesión corta de 35 minutos, media de 65 y larga de 90) y CH4 (3, 4, 5 o 6 días), y calentamiento y vuelta a la calma obligatorios en la planificación.
+\textbf{Decisión.} Reglas \texttt{duracion\_sesion} (sesión corta de 35 minutos, media de 65 y larga de 90) y \texttt{num\_dias\_max} (3, 4, 5 o 6 días), y calentamiento y vuelta a la calma obligatorios en la planificación.
 
 \newpage
 \section{Ejecución del programa en CLIPS}
