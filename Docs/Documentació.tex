@@ -220,7 +220,7 @@ La Tabla~\ref{tab:experto} resume las preguntas más relevantes, el conocimiento
 \midrule[0.3pt]
 ¿Todas las patologías condicionan igual? ¿Y si hay varias? & No pesan igual (la cardiopatía es la que más). Lo que obliga a ser conservador es la acumulación, no una patología leve aislada. & Abstracción \texttt{carga-patologica} con pesos 3/2/1. \\
 \midrule[0.3pt]
-¿Qué objetivos priorizar si no caben todos? & Equilibrio si hay riesgo de caídas, después fuerza, resistencia y, por último, flexibilidad, que puede trabajarse en calentamiento y enfriamiento. & Orden de las reglas de abstracción de los objetivos y criterio si hay que realizar recorte a 2 o 3 objetivos. \\
+¿Qué objetivos priorizar si no caben todos? & Equilibrio si hay riesgo de caídas, después fuerza, resistencia y, por último, flexibilidad, que puede trabajarse en calentamiento y enfriamiento. & Orden de las reglas de asociación heurística de los objetivos y criterio si hay que realizar recorte a 2 o 3 objetivos. \\
 \midrule[0.3pt]
 ¿A partir de qué edad cambia la prescripción? & Tres etapas (65--74, 75--84 y $\ge 85$). A partir de los 85, la edad basta para ser prudente; por debajo, se combina con otros datos. & Abstracción \texttt{grupo-edad} y su uso en \texttt{fragilidad-muscular}, \texttt{riesgo-caidas}. \\
 \midrule[0.3pt]
@@ -228,7 +228,7 @@ La Tabla~\ref{tab:experto} resume las preguntas más relevantes, el conocimiento
 \midrule[0.3pt]
 ¿Cómo detectar la fragilidad sin pruebas? & Edad muy avanzada, cansancio al caminar, bajo peso, disnea, o 75--84 años sin actividad regular. & Abstracción \texttt{fragilidad-muscular}. \\
 \midrule[0.3pt]
-¿Conviene repetir ejercicios? & No en días seguidos, pero alternando pocas opciones para poder aprenderlas. Actividades sociales en días alternos. & Penalización por repetición y complementarias en días pares en las reglas de planificación que asignan ejercicio principal, calentamiento, principal y complementaria. \\
+¿Conviene repetir ejercicios? & No en días seguidos, pero alternando pocas opciones para poder aprenderlas. Actividades sociales en días alternos. & Penalización por repetición y complementarias en días pares en las reglas de planificación que asignan ejercicio principal, calentamiento, enfriamiento y complementaria. \\
 \midrule[0.3pt]
 ¿Cuántos días y cuánto tiempo? & De 3 a 6 días según la fragilidad, siempre con descanso; 10 + 10 minutos fijos y parte principal de 15 a 45. & Reglas \texttt{duracion-sesion} (corta, media, larga) y \texttt{num-dias-max}. \\
 \midrule[0.3pt]
@@ -385,11 +385,11 @@ Para evitar reglas desorganizadas y garantizar un flujo de razonamiento claro y 
     \item \texttt{FILTRADO} (Refinamiento): En el filtrado realizamos la poda de forma individual para cada ejercico y así obtenemos los candidatos, que después valoramos. 
     \begin{itemize}
     
-    \item \texttt La poda se realiza por seguridad médica (\texttt{contraindicado\_para} \texttt{condiciones-activas} del usuario), falta de material (\texttt{material\_disponible}), intensidad máxima permitida y nivel mínimo exigido del usuario. \\
-    \item \texttt La valoración de los ejercicios se realiza mediante la siguiente evaluación heurística de la afinidad terapéutica del ejercicio:
+    \item La poda se realiza por seguridad médica (\texttt{contraindicado\_para} \texttt{condiciones-activas} del usuario), falta de material (\texttt{material\_disponible}), intensidad máxima permitida y nivel mínimo exigido del usuario. \\
+    \item La valoración de los ejercicios se realiza mediante la siguiente evaluación heurística de la afinidad terapéutica del ejercicio:
 
     \[
-\text{bonus-obj} = 10 +\text{bonus-cond + bonus-obj} 
+\text{puntuación} = 10 +\text{bonus-cond + bonus-obj} 
 \]
 \[
 \text{bonus-cond} = 15\cdot\text{contar-coincidencias(recom, conds)} 
@@ -398,7 +398,7 @@ Para evitar reglas desorganizadas y garantizar un flujo de razonamiento claro y 
 \text{bonus-obj} = 10\cdot\text{contar-coincidencias(objs-ej, objs-prog)} 
 \]
 
-Donde recom son las condiciones para las que es recomendado el ejercicio y conds las condiciones del usuario. De forma similar, objs-ej son los objetivos que trabaja el ejericio, objs-prog los objetivos del programa. \\
+Donde recom son las condiciones para las que es recomendado el ejercicio y conds las condiciones del usuario. De forma similar, objs-ej son los objetivos que trabaja el ejercicio, objs-prog los objetivos del programa. \\
 La base de 10 mantiene a todos los aptos en juego, y los pesos priorizan primero la adecuación a las patologías del usuario (15) y luego los objetivos del programa (10). El resultado se guarda en el \texttt{ejercicio-candidato} y lo usaremos en el siguiente módulo de planificación, para seleccionar el mejor candidato.
 \end{itemize}
 Estas son las reglas que forman el módulo \texttt{FILTRADO}:
